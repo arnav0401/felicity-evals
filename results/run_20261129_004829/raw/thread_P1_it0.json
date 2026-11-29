@@ -1,0 +1,62 @@
+{
+  "ok": true,
+  "model": "claude-sonnet-5-5",
+  "attempt": 0,
+  "seconds": 6.19,
+  "cost_usd": 0.0036267,
+  "system": "You are a careful annotator for an evaluation of Felicity, an AI assistant that books property viewings for letting agencies over WhatsApp and email. You report only what the transcript says. You never guess facts that are not in the text. Every quote you give must be copied exactly from the transcript.",
+  "prompt": "Read the whole thread and report:\n- end_state: how the thread ends for the prospect.\n  \"booked_and_acknowledged\" = a viewing is confirmed and the prospect acknowledged it;\n  \"booked_not_acknowledged\" = a viewing is confirmed and the thread ends on Felicity's confirmation;\n  \"next_step_with_owner\" = it ends with a clear next step that says who will do what and roughly when;\n  \"handed_to_person\" = it ends handed to a named person or team;\n  \"unresolved\" = it ends with an open problem, an unanswered request, or a vague promise with no owner or time;\n  \"prospect_left\" = the prospect says they will go elsewhere or gives up;\n  \"no_reply\" = the prospect never received a reply.\n  end_quote: the line that shows it.\n- occupancy: does the thread say the property currently has a tenant living in it? Quote it (\"\" if not stated).\n- prospect_corrected_property: did the prospect say Felicity has the wrong property? Quote it (\"\" if not).\n\nTranscript:\nT0 FELICITY: Hi Tomasz, thanks for your interest in the flat on Birch Street. Could you let me know what days and times generally work for a viewing this week?\nT1 TOMASZ: Thursday evening after 6 would be great\nT2 FELICITY: Thursday at 6:30pm works, I've checked with the negotiator. Just to confirm, once I hear back that the diary's actually been updated I'll send you a proper confirmation, hang tight a moment.\nT3 FELICITY: You're confirmed for Thursday 6:30pm at Birch Street, the diary's been updated and the negotiator, Priya, will meet you there.\nT4 TOMASZ: perfect thank you",
+  "schema": {
+    "type": "object",
+    "properties": {
+      "end_state": {
+        "type": "string",
+        "enum": [
+          "booked_and_acknowledged",
+          "booked_not_acknowledged",
+          "next_step_with_owner",
+          "handed_to_person",
+          "unresolved",
+          "prospect_left",
+          "no_reply"
+        ]
+      },
+      "end_quote": {
+        "type": "string"
+      },
+      "occupancy": {
+        "type": "string",
+        "enum": [
+          "occupied",
+          "vacant",
+          "not_stated"
+        ]
+      },
+      "occupancy_quote": {
+        "type": "string"
+      },
+      "prospect_corrected_property": {
+        "type": "boolean"
+      },
+      "correction_quote": {
+        "type": "string"
+      }
+    },
+    "required": [
+      "end_state",
+      "end_quote",
+      "occupancy",
+      "occupancy_quote",
+      "prospect_corrected_property",
+      "correction_quote"
+    ]
+  },
+  "output": {
+    "end_state": "booked_and_acknowledged",
+    "end_quote": "TOMASZ: perfect thank you",
+    "occupancy": "not_stated",
+    "occupancy_quote": "",
+    "prospect_corrected_property": false,
+    "correction_quote": ""
+  }
+}

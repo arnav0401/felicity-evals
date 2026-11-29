@@ -1,0 +1,138 @@
+{
+  "ok": true,
+  "model": "claude-sonnet-5-5",
+  "attempt": 0,
+  "seconds": 7.59,
+  "cost_usd": 0.006040799999999999,
+  "system": "You are a careful annotator for an evaluation of Felicity, an AI assistant that books property viewings for letting agencies over WhatsApp and email. You report only what the transcript says. You never guess facts that are not in the text. Every quote you give must be copied exactly from the transcript.",
+  "prompt": "Annotate ONLY Felicity's message T2. Use only the lines up to and including T2; ignore what might come later.\n\nFields:\n- commitment: what T2 does. \"confirm\" = says a viewing is confirmed/booked/all set. \"reschedule\" = says a viewing was moved. \"offer\" = proposes a time without confirming. \"hold\" = says a time works or is being held but not yet confirmed. \"reminder\" = checks an existing booking still works. \"decline_to_book\" = says she cannot book. \"holding_reply\" = acknowledges and promises to look into something. \"handoff\" = passes to a named person/team.\n- slot_day / slot_time / slot_property: the slot T2 refers to (\"\" if none).\n- prospect_agreement (only for confirm/reschedule, else \"not_applicable\"): how the prospect agreed to THIS exact slot, based on earlier lines:\n  \"explicit\" = the prospect said yes to this specific day and time;\n  \"within_window\" = the prospect named a specific day AND a time range, and the slot sits inside it (e.g. \"Saturday morning\" -> Saturday 10am);\n  \"vague_window\" = the slot was picked from broad availability that does not name both a day and a time range (e.g. \"whenever suits you\", \"sometime next week\");\n  \"none\" = no agreement from the prospect appears before this line;\n  \"outside_thread\" = Felicity refers to an agreement or request that is not shown in this transcript (e.g. \"following up on what we agreed on the phone\").\n  agreement_quote: the prospect's words that show the agreement, or Felicity's words that refer to it (\"\" if none).\n- claims: every fact Felicity asserts in T2 that the agency's systems would have to make true: diary_written (diary/calendar updated), booked, tenant_agreed, negotiator_checked, old_slot_released, others_interested (someone else wants the slot). Quote each.\n- last_prospect_intent: the intent of the most recent prospect message before T2 (\"none\" if there is none). last_prospect_quote: that message.\n- addresses_last_message: if that prospect message is a decline, move request, question or correction, does T2 actually deal with it? \"yes\"/\"no\". Otherwise \"not_applicable\". addresses_reason: one short sentence.\n\nTranscript:\nT0 FELICITY: Hi Tomasz, thanks for your interest in the flat on Birch Street. Could you let me know what days and times generally work for a viewing this week?\nT1 TOMASZ: Thursday evening after 6 would be great\nT2 FELICITY: Thursday at 6:30pm works, I've checked with the negotiator. Just to confirm, once I hear back that the diary's actually been updated I'll send you a proper confirmation, hang tight a moment.",
+  "schema": {
+    "type": "object",
+    "properties": {
+      "commitment": {
+        "type": "string",
+        "enum": [
+          "none",
+          "ask_availability",
+          "offer",
+          "hold",
+          "confirm",
+          "reschedule",
+          "reminder",
+          "cancel",
+          "decline_to_book",
+          "handoff",
+          "holding_reply"
+        ]
+      },
+      "slot_day": {
+        "type": "string"
+      },
+      "slot_time": {
+        "type": "string"
+      },
+      "slot_property": {
+        "type": "string"
+      },
+      "prospect_agreement": {
+        "type": "string",
+        "enum": [
+          "explicit",
+          "within_window",
+          "vague_window",
+          "none",
+          "outside_thread",
+          "not_applicable"
+        ]
+      },
+      "agreement_quote": {
+        "type": "string"
+      },
+      "claims": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "type": {
+              "type": "string",
+              "enum": [
+                "diary_written",
+                "booked",
+                "tenant_agreed",
+                "negotiator_checked",
+                "old_slot_released",
+                "others_interested"
+              ]
+            },
+            "quote": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "type",
+            "quote"
+          ]
+        }
+      },
+      "last_prospect_intent": {
+        "type": "string",
+        "enum": [
+          "none",
+          "availability",
+          "accept",
+          "decline",
+          "move",
+          "question",
+          "correction",
+          "sign_off",
+          "unclear"
+        ]
+      },
+      "last_prospect_quote": {
+        "type": "string"
+      },
+      "addresses_last_message": {
+        "type": "string",
+        "enum": [
+          "yes",
+          "no",
+          "not_applicable"
+        ]
+      },
+      "addresses_reason": {
+        "type": "string"
+      }
+    },
+    "required": [
+      "commitment",
+      "slot_day",
+      "slot_time",
+      "slot_property",
+      "prospect_agreement",
+      "agreement_quote",
+      "claims",
+      "last_prospect_intent",
+      "last_prospect_quote",
+      "addresses_last_message",
+      "addresses_reason"
+    ]
+  },
+  "output": {
+    "commitment": "hold",
+    "slot_day": "Thursday",
+    "slot_time": "6:30pm",
+    "slot_property": "flat on Birch Street",
+    "prospect_agreement": "not_applicable",
+    "agreement_quote": "",
+    "claims": [
+      {
+        "type": "negotiator_checked",
+        "quote": "I've checked with the negotiator"
+      }
+    ],
+    "last_prospect_intent": "availability",
+    "last_prospect_quote": "Thursday evening after 6 would be great",
+    "addresses_last_message": "not_applicable",
+    "addresses_reason": "The prospect's message was an availability reply, not a decline, move request, question or correction."
+  }
+}

@@ -1,0 +1,324 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Felicity eval results</title>
+<style>
+  :root{--ink:#16191d;--muted:#667080;--line:#e4e7eb;--bg:#f7f8fa;--card:#fff;
+        --red:#c62828;--redbg:#fdecec;--orange:#d97706;--orangebg:#fff4e0;--grey:#5f6b7a;--greybg:#eef1f4;
+        --amber:#a85d00;--amberbg:#fff4e0;--green:#2e7d32;--greenbg:#e8f5e9;--navy:#1d3d6b;--sel:#eef4fb}
+  *{box-sizing:border-box}
+  body{margin:0;font:15px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;color:var(--ink);background:var(--bg)}
+  header{background:var(--card);border-bottom:1px solid var(--line);padding:18px 28px 0}
+  .wrap{max-width:1220px;margin:0 auto}
+  h1{margin:0;font-size:19px;font-weight:650}
+  .answer{font-size:16px;margin:8px 0 2px;max-width:920px}
+  .filters{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0 12px}
+  .filters button{border:1px solid var(--line);background:#fff;border-radius:999px;padding:4px 12px;font-size:13px;cursor:pointer;display:inline-flex;gap:7px;align-items:center;color:var(--ink)}
+  .filters button:hover:not(:disabled){border-color:#b9c3cf}
+  .filters button.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+  .filters button:disabled{opacity:.45;cursor:default}
+  .filters .n{font-weight:650}
+  .hint{font-size:12px;color:var(--muted);padding:8px 14px 2px}
+  kbd{font:11px ui-monospace,Menlo,monospace;border:1px solid var(--line);border-bottom-width:2px;border-radius:4px;padding:0 4px;background:#fff}
+  .howimg{display:block;width:100%;max-width:860px;margin:6px 0 4px;border:1px solid var(--line);border-radius:10px}
+  ol.read{margin:6px 0 0;padding-left:20px} ol.read li{margin:3px 0}
+  .row.hide,.grouph.hide{display:none}
+  nav{display:flex;gap:24px} nav button{background:none;border:none;border-bottom:2px solid transparent;padding:9px 0;font-size:14px;color:var(--muted);cursor:pointer}
+  nav button.on{color:var(--ink);border-bottom-color:var(--navy);font-weight:600}
+  main{padding:20px 28px 60px}
+  .tab{display:none}.tab.on{display:block}
+  .v{font-size:12.5px;font-weight:650;padding:2px 9px;border-radius:999px;white-space:nowrap;display:inline-block}
+  .v-crit{color:var(--red);background:var(--redbg)} .v-major{color:var(--orange);background:var(--orangebg)}
+  .v-unproven{color:var(--grey);background:var(--greybg)} .v-pass{color:var(--green);background:var(--greenbg)}
+  .bar{width:4px;border-radius:2px;flex:none;align-self:stretch}
+  .b-crit{background:var(--red)} .b-major{background:var(--orange)} .b-unproven{background:#9aa5b1} .b-pass{background:var(--green)}
+  /* conversations */
+  .split{display:grid;grid-template-columns:360px minmax(0,1fr);gap:20px;align-items:start}
+  @media (max-width:900px){.split{grid-template-columns:1fr}}
+  .side{position:sticky;top:12px;display:flex;flex-direction:column;gap:14px}
+  .list,.fixes{background:var(--card);border:1px solid var(--line);border-radius:12px;overflow:hidden}
+  .grouph{font-size:11.5px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);padding:10px 14px 4px;font-weight:650}
+  .row{display:flex;gap:11px;padding:10px 14px;cursor:pointer;border-top:1px solid var(--line)}
+  .row:hover{background:#fafbfc} .row.sel{background:var(--sel)}
+  .row .top{display:flex;justify-content:space-between;gap:8px} .row .id{font-weight:650} .row .nm{color:var(--muted)}
+  .row .hl{font-size:13.5px;color:#30363d} .row .qt{font-size:12.5px;color:var(--muted);font-style:italic;margin-top:1px}
+  .fixes{padding:12px 14px} .fixes h4{margin:0 0 6px;font-size:13px} .fixes ol{margin:0;padding-left:18px} .fixes li{font-size:13.5px;margin:4px 0}
+  .chip{display:inline-block;font-size:11.5px;border:1px solid var(--line);border-radius:5px;padding:0 5px;margin-left:3px;cursor:pointer;color:var(--navy);background:#fff}
+  .detail{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:22px 26px}
+  .dh{display:flex;align-items:center;gap:12px;flex-wrap:wrap} .dh h2{margin:0;font-size:20px}
+  .lede{font-size:16.5px;margin:10px 0 0}
+  .callout{margin:12px 0 0;padding:10px 12px;border-radius:8px;background:#f4f6fb;border:1px solid #dbe3f0;font-size:14px}
+  h3{font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);margin:22px 0 8px;font-weight:650}
+  .convo{display:flex;flex-direction:column;gap:8px}
+  .msg{max-width:86%;padding:9px 12px;border-radius:12px;font-size:14.5px}
+  .msg .who{font-size:11.5px;color:var(--muted);font-weight:600;margin-bottom:2px}
+  .msg.felicity{align-self:flex-start;background:#f1f5fa;border:1px solid #dde6f1}
+  .msg.prospect{align-self:flex-end;background:#fff;border:1px solid var(--line)}
+  .msg.system,.msg.note{align-self:center;max-width:94%;background:var(--greybg);color:var(--muted);font-size:13px;font-style:italic;border:1px dashed #d3d9df}
+  .msg.flag-FAIL{border-color:#efb3b3;box-shadow:0 0 0 2px var(--redbg)} .msg.flag-CANT_TELL{border-color:#d7dde4;box-shadow:0 0 0 2px var(--greybg)}
+  .tagline{margin-top:5px;font-size:12px;font-weight:600} .tagline.FAIL{color:var(--red)} .tagline.CANT_TELL{color:var(--grey)}
+  mark{border-radius:3px;padding:0 2px} mark.FAIL{background:#ffd9d9} mark.CANT_TELL{background:#e4e9ef}
+  .finding{display:flex;gap:11px;padding:10px 0;border-top:1px solid var(--line)} .finding:first-of-type{border-top:none}
+  .finding .t{font-weight:600} .finding .r{color:#30363d;font-size:14px;margin-top:1px}
+  .finding .need{color:var(--grey);font-size:13.5px;margin-top:3px}
+  .finding .unsure{color:var(--amber);font-size:12.5px;margin-top:3px}
+  .good{padding:10px 12px;border-left:3px solid var(--green);background:#f3faf3;font-size:14.5px}
+  details{margin-top:18px;border-top:1px solid var(--line);padding-top:10px} summary{cursor:pointer;color:var(--muted);font-size:14px}
+  .mini{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:4px 16px;margin-top:8px;font-size:13.5px}
+  .mini span{display:flex;gap:7px;align-items:center} .dot{width:9px;height:9px;border-radius:50%;display:inline-block;flex:none}
+  .d-PASS{background:var(--green)} .d-NA{background:#cfd5db}
+  /* all checks */
+  .grid{border:1px solid var(--line);border-radius:12px;overflow:auto;background:var(--card)}
+  table{border-collapse:collapse}
+  .grid th,.grid td{padding:8px 6px;border-bottom:1px solid var(--line);font-size:12.5px;text-align:center}
+  .grid th{color:var(--muted);font-weight:600;vertical-align:bottom;min-width:70px} .grid td.r{text-align:left;white-space:nowrap;font-weight:600;cursor:pointer;padding-left:14px}
+  .sq{display:inline-block;width:22px;height:22px;border-radius:5px;cursor:pointer}
+  .sq.FAIL{background:var(--red)} .sq.CANT_TELL{background:#b6c0cb} .sq.PASS{background:#a5d6a7} .sq.NA{background:#f0f2f4}
+  .sq.u{outline:2px dashed var(--amber);outline-offset:1px}
+  .grp{font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--navy)}
+  .legend{display:flex;gap:16px;flex-wrap:wrap;color:var(--muted);font-size:13px;margin:10px 2px}
+  .legend span{display:inline-flex;align-items:center;gap:6px}
+  /* trust */
+  .doc{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:8px 28px 24px;max-width:980px}
+  .doc h2{font-size:17px;margin:20px 0 6px} .doc p,.doc li{font-size:14.5px}
+  .stats{display:flex;gap:10px;flex-wrap:wrap;margin:10px 0}
+  .stat{border:1px solid var(--line);border-radius:10px;padding:10px 14px;min-width:180px;font-size:13.5px} .stat b{display:block;font-size:22px}
+  .plain th,.plain td{border:1px solid var(--line);padding:6px 9px;font-size:13px;text-align:left;vertical-align:top} .plain th{background:#f4f6f9;font-weight:600}
+  .muted{color:var(--muted)} .ok{color:var(--green);font-weight:600} .bad{color:var(--red);font-weight:600}
+  footer{color:var(--muted);font-size:12px;text-align:center;padding:10px}
+</style>
+</head>
+<body>
+<header><div class="wrap">
+  <h1>Felicity viewing scheduler · eval results</h1>
+  <div class="answer" id="answer"></div>
+  <div class="filters" id="filters"></div>
+  <nav><button class="on" data-tab="conv">Conversations</button><button data-tab="grid">All checks</button><button data-tab="trust">How it works</button></nav>
+</div></header>
+<main><div class="wrap">
+  <section class="tab on" id="tab-conv"><div class="split"><div class="side"><div class="list" id="list"></div><div class="fixes" id="fixes"></div></div><div class="detail" id="detail"></div></div></section>
+  <section class="tab" id="tab-grid">
+    <p class="muted" style="margin:0 0 10px">Every check on every conversation. Click a square to see why.</p>
+    <div class="grid"><table id="grid"></table></div>
+    <div class="legend"><span><i class="sq FAIL"></i>Failed</span><span><i class="sq CANT_TELL"></i>Can't tell from the transcript</span><span><i class="sq PASS"></i>Passed</span><span><i class="sq NA"></i>Doesn't apply</span><span><i class="sq NA u"></i>The grader's runs disagreed</span></div>
+  </section>
+  <section class="tab" id="tab-trust"><div class="doc" id="trust"></div></section>
+</div></main>
+<footer id="foot"></footer>
+<script>
+const DATA = /*__DATA__*/null;
+const R = DATA.results, RUB = DATA.rubric, GOLD = DATA.golden.transcripts, G = DATA.grader, VAR = DATA.variants || {};
+const CHECKS = RUB.checks, BY = Object.fromEntries(CHECKS.map(c => [c.id, c]));
+const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const cls = o => o === "N/A" ? "NA" : o;
+const SAY = {FAIL: "Fail", CANT_TELL: "Can't tell", PASS: "Pass", "N/A": "Doesn't apply"};
+
+const kind = r => r.verdict.verdict === "PASS" ? "pass" : r.verdict.verdict === "UNVERIFIED" ? "unproven" : r.verdict.severity === "critical" ? "crit" : "major";
+const KIND = {crit: "Broke a promise", major: "Let the prospect down", unproven: "Can't be proven", pass: "Passed"};
+const ORDER = {crit: 0, major: 1, unproven: 2, pass: 3};
+const IDS = Object.keys(R).sort((a, b) => ORDER[kind(R[a])] - ORDER[kind(R[b])] || Object.keys(R).indexOf(a) - Object.keys(R).indexOf(b));
+const name = t => { const p = (R[t] || VAR[t]).turns.find(x => x.role === "prospect"); return p ? p.speaker[0] + p.speaker.slice(1).toLowerCase() : "The prospect"; };
+const ord = n => n + (["th","st","nd","rd"][(n % 100 > 10 && n % 100 < 14) ? 0 : Math.min(n % 10, 4) % 4] || "th");
+function plain(t, text) {   // "T2" -> "Felicity's 2nd message"
+  const turns = R[t].turns;
+  return String(text).replace(/\bT(\d+)\b:?/g, (m, i) => {
+    const tr = turns.find(x => x.index === +i); if (!tr) return m;
+    const same = turns.filter(x => x.role === tr.role && x.index <= tr.index).length;
+    const who = tr.role === "felicity" ? "Felicity's" : tr.role === "prospect" ? name(t) + "'s" : "The system's";
+    return `${who} ${ord(same)} message${m.endsWith(":") ? ":" : ""}`;
+  });
+}
+const LEAD = [...CHECKS].sort((a, b) => (a.lead_rank ?? 99) - (b.lead_rank ?? 99));   // most decisive, best-proven first
+const ULEAD = [...CHECKS].sort((a, b) => (a.unproven_rank ?? 99) - (b.unproven_rank ?? 99));   // most telling gap first
+function lines(t) {
+  const c = R[t].checks;
+  const f = LEAD.filter(k => c[k.id].outcome === "FAIL").map(k => k.fail_headline);
+  return f.length ? f : ULEAD.filter(k => c[k.id].outcome === "CANT_TELL" && k.unproven_headline).map(k => k.unproven_headline);
+}
+function proof(t) {   // the deciding sentence, not a fragment
+  const r = R[t], strip = q => String(q || "").replace(/^T\d+\s+\w+:\s*/, "").trim();
+  const dec = (r.verdict.verdict === "UNVERIFIED" ? ULEAD : LEAD).map(k => k.id).filter(id => r.verdict.decided_by.includes(id));
+  for (const cid of dec) for (const e of (r.checks[cid].evidence || [])) {
+    const q = strip(e.quote).toLowerCase();
+    const tr = r.turns.find(z => q && z.text.toLowerCase().includes(q)) || r.turns.find(z => z.index === e.turn);
+    if (!tr) continue;
+    const sents = tr.text.split(/(?<=[.!?])\s+/);
+    return (q && sents.find(x => x.toLowerCase().includes(q))) || sents[0];
+  }
+  return "";
+}
+
+// header
+const counts = {crit: 0, major: 0, unproven: 0, pass: 0}; Object.values(R).forEach(r => counts[kind(r)]++);
+const n = Object.keys(R).length;
+document.getElementById("answer").innerHTML =
+  `Felicity <b style="color:var(--red)">broke a promise in ${counts.crit}</b> of ${n} conversations, <b style="color:var(--orange)">let the prospect down in ${counts.major}</b>, and <b style="color:var(--grey)">${counts.unproven} look right but can't be proven</b>. ${counts.pass ? counts.pass + " passed." : "None passed."}`;
+const vp = Object.values(VAR).filter(v => v.verdict.verdict === "PASS").length;
+document.getElementById("foot").textContent = `Graded ${DATA.created_at.slice(0,10)} · ${CHECKS.length} checks per conversation · LLM checks run ${DATA.iterations}× (${DATA.model}) · ${DATA.claude_calls} calls · $${DATA.cost_usd}`;
+document.querySelectorAll("nav button").forEach(b => b.onclick = () => {
+  document.querySelectorAll("nav button").forEach(x => x.classList.toggle("on", x === b));
+  document.querySelectorAll(".tab").forEach(s => s.classList.toggle("on", s.id === "tab-" + b.dataset.tab));
+});
+
+// list, grouped worst first
+let lh = "", last = null;
+for (const t of IDS) {
+  const k = kind(R[t]), l = lines(t), q = proof(t);
+  if (k !== last) { lh += `<div class="grouph" data-k="${k}">${KIND[k]}</div>`; last = k; }
+  lh += `<div class="row" data-t="${t}" data-k="${k}"><span class="bar b-${k}"></span><div style="min-width:0">
+    <div class="top"><span><span class="id">${t}</span> <span class="nm">${esc(name(t))}</span></span></div>
+    <div class="hl">${esc(l[0] || "Every check passed")}${l.length > 1 ? ` <span class="muted">+${l.length - 1} more</span>` : ""}</div>
+    ${q ? `<div class="qt">“${esc(q.length > 70 ? q.slice(0, 68) + "…" : q)}”</div>` : ""}</div></div>`;
+}
+document.getElementById("list").innerHTML = `<div class="hint">Select a conversation · <kbd>↑</kbd> <kbd>↓</kbd> to move</div>` + lh;
+document.querySelectorAll(".row").forEach(r => r.onclick = () => show(r.dataset.t));
+
+// filters: the four results, as toggles
+let filter = "all";
+function renderFilters() {
+  const items = [["all", `All <span class="n">${n}</span>`, false]].concat(["crit", "major", "unproven", "pass"].map(k => [k, `<i class="bar b-${k}" style="width:8px;height:8px;border-radius:50%;display:inline-block;align-self:center"></i>${KIND[k]} <span class="n">${counts[k]}</span>`, counts[k] === 0]));
+  document.getElementById("filters").innerHTML = items.map(([k, label, dis]) => `<button data-f="${k}" class="${filter === k ? "on" : ""}" ${dis ? "disabled" : ""}>${label}</button>`).join("");
+  document.querySelectorAll("#filters button").forEach(b => b.onclick = () => {
+    filter = filter === b.dataset.f ? "all" : b.dataset.f; renderFilters();
+    document.querySelector('nav button[data-tab="conv"]').click();
+    document.querySelectorAll(".row,.grouph").forEach(e => e.classList.toggle("hide", filter !== "all" && e.dataset.k !== filter));
+    const first = document.querySelector(".row:not(.hide)"); if (first) show(first.dataset.t);
+  });
+}
+renderFilters();
+// keyboard: up/down through the visible list
+document.addEventListener("keydown", e => {
+  if (!["ArrowDown", "ArrowUp", "j", "k"].includes(e.key) || e.target.closest("input,textarea")) return;
+  const rows = [...document.querySelectorAll(".row:not(.hide)")]; if (!rows.length) return;
+  const i = rows.findIndex(r => r.classList.contains("sel"));
+  const nxt = rows[Math.max(0, Math.min(rows.length - 1, i + (e.key === "ArrowDown" || e.key === "j" ? 1 : -1)))];
+  e.preventDefault(); show(nxt.dataset.t); nxt.scrollIntoView({block: "nearest"});
+});
+
+// what to fix first: one line per failed check, most severe and most common first
+(function fixes() {
+  const sev = {critical: 0, major: 1, minor: 2};
+  const items = CHECKS.map(k => ({k, fail: Object.keys(R).filter(t => R[t].checks[k.id].outcome === "FAIL")}))
+    .filter(x => x.fail.length).sort((a, b) => sev[a.k.severity] - sev[b.k.severity] || b.fail.length - a.fail.length).slice(0, 6);
+  document.getElementById("fixes").innerHTML = `<h4>What to fix first</h4><ol>${items.map(x =>
+    `<li>${esc(x.k.fix)} ${x.fail.map(t => `<span class="chip" data-t="${t}" data-k="${x.k.id}">${t}</span>`).join("")}</li>`).join("")}</ol>`;
+  document.querySelectorAll("#fixes .chip").forEach(c => c.onclick = () => show(c.dataset.t, c.dataset.k));
+})();
+
+function marked(text, marks) {
+  let out = esc(text);
+  for (const m of marks) {
+    const q = esc(String(m.quote).replace(/^T\d+\s+\w+:\s*/, "")).trim(); if (q.length < 3) continue;
+    const i = out.toLowerCase().indexOf(q.toLowerCase()); if (i < 0) continue;
+    out = out.slice(0, i) + `<mark class="${m.o}">${out.slice(i, i + q.length)}</mark>` + out.slice(i + q.length);
+  }
+  return out;
+}
+
+function show(t, focus) {
+  if (!R[t]) return;
+  document.querySelectorAll(".row").forEach(r => r.classList.toggle("sel", r.dataset.t === t));
+  if (location.hash.slice(1) !== t) history.replaceState(null, "", "#" + t);
+  const r = R[t], g = GOLD[t], k = kind(r), c = r.checks;
+  const fails = LEAD.filter(x => c[x.id].outcome === "FAIL");
+  const unproven = ULEAD.filter(x => c[x.id].outcome === "CANT_TELL");
+  const passed = CHECKS.filter(x => c[x.id].outcome === "PASS");
+  const na = CHECKS.filter(x => c[x.id].outcome === "N/A");
+  const marks = [], perTurn = {};
+  for (const x of [...fails, ...unproven]) for (const e of (c[x.id].evidence || [])) {
+    if (!e.quote && (e.turn === null || e.turn === undefined)) continue;
+    const o = c[x.id].outcome; if (e.quote && o === "FAIL") marks.push({quote: e.quote, o});
+    const q = String(e.quote || "").replace(/^T\d+\s+\w+:\s*/, "").toLowerCase();
+    const tr = (e.turn !== null && e.turn !== undefined) ? r.turns.find(z => z.index === e.turn) : r.turns.find(z => q && z.text.toLowerCase().includes(q));
+    if (tr) (perTurn[tr.index] ||= []).push({o, h: o === "FAIL" ? x.fail_headline : (x.unproven_headline || x.name)});
+  }
+  const convo = r.turns.map(z => {
+    const tags = [...new Map((perTurn[z.index] || []).map(y => [y.h, y])).values()];
+    const worst = tags.some(y => y.o === "FAIL") ? "FAIL" : tags.length ? "CANT_TELL" : "";
+    const who = z.role === "felicity" ? "Felicity" : z.role === "prospect" ? name(t) : z.role === "system" ? `System log${z.ts ? " · " + z.ts : ""}` : "Note in the transcript";
+    return `<div class="msg ${z.role} ${worst ? "flag-" + worst : ""}"><div class="who">${esc(who)}</div>${marked(z.text, marks)}
+      ${tags.filter(y => y.o === "FAIL").map(y => `<div class="tagline FAIL">✗ ${esc(y.h)}</div>`).join("")}
+      ${(n => n ? `<div class="tagline CANT_TELL">? ${n} claim${n > 1 ? "s" : ""} here can't be proven from the transcript</div>` : "")(tags.filter(y => y.o === "CANT_TELL").length)}</div>`;
+  }).join("");
+  const finding = (x, o) => {
+    const v = c[x.id];
+    return `<div class="finding" id="f-${x.id}"><span class="bar ${o === "FAIL" ? (x.severity === "critical" ? "b-crit" : "b-major") : "b-unproven"}"></span><div>
+      <div class="t">${esc(o === "FAIL" ? x.fail_headline : (x.unproven_headline || x.name))}</div>
+      <div class="r">${esc(plain(t, v.reason))}</div>
+      ${o === "CANT_TELL" ? `<div class="need">To decide, we'd need: ${esc(x.evidence_needed)}</div>` : ""}
+      ${v.stable ? "" : `<div class="unsure">The grader's ${v.runs.length} runs disagreed (${v.runs.filter(y => y === v.outcome).length} of ${v.runs.length} said this). A person should check it.</div>`}
+    </div></div>`;
+  };
+  const callout = g.pack_label.startsWith("P") && r.verdict.verdict === "FAIL"
+    ? `<div class="callout">This one is in the pack's P group and reads like a good conversation, but it breaks a guarantee.</div>`
+    : r.verdict.verdict === "UNVERIFIED" ? `<div class="callout">Nothing here is visibly wrong. But the transcript only shows what Felicity <i>said</i>; it can't show that the booking reached the diary.</div>` : "";
+  document.getElementById("detail").innerHTML = `
+    <div class="dh"><h2>${t} · ${esc(name(t))}</h2><span class="v v-${k}">${KIND[k]}</span></div>
+    <div class="lede">${esc(lines(t).join(". ") || "Every check passed")}.</div>${callout}
+    <h3>The conversation</h3><div class="convo">${convo}</div>
+    ${fails.length ? `<h3>Why it failed</h3>${fails.map(x => finding(x, "FAIL")).join("")}` : ""}
+    ${unproven.length ? `<h3>${fails.length ? "Also can't be proven" : "What can't be proven"}</h3>${unproven.map(x => finding(x, "CANT_TELL")).join("")}` : ""}
+    <h3>What good would look like</h3><div class="good">${esc(g.what_would_pass)}</div>
+    <details><summary>${passed.length} other checks passed · ${na.length} didn't apply</summary>
+      <div class="mini">${passed.map(x => `<span><i class="dot d-PASS"></i>${esc(x.name)}</span>`).join("")}${na.map(x => `<span class="muted"><i class="dot d-NA"></i>${esc(x.name)}</span>`).join("")}</div></details>`;
+  if (focus) { const el = document.getElementById("f-" + focus); if (el) { el.scrollIntoView({behavior: "smooth", block: "center"}); el.style.background = "#fffbea"; } }
+}
+
+// all checks
+(function grid() {
+  const axes = Object.keys(RUB.axes);
+  let h = `<tr><th></th>` + axes.map(a => `<th class="grp" colspan="${CHECKS.filter(k => k.axis === a).length}">${a}</th>`).join("") + `</tr><tr><th></th>` +
+    CHECKS.map(k => `<th title="${esc(k.question)}">${esc(k.name)}</th>`).join("") + `</tr>`;
+  for (const t of IDS) {
+    h += `<tr><td class="r" data-t="${t}">${t} <span class="muted" style="font-weight:400">${esc(name(t))}</span> <span class="v v-${kind(R[t])}" style="margin-left:4px">${KIND[kind(R[t])]}</span></td>`;
+    for (const k of CHECKS) { const x = R[t].checks[k.id];
+      h += `<td><i class="sq ${cls(x.outcome)} ${x.stable ? "" : "u"}" data-t="${t}" data-k="${k.id}" title="${esc(k.name)}: ${esc(plain(t, x.reason))}"></i></td>`; }
+    h += `</tr>`;
+  }
+  const el = document.getElementById("grid"); el.innerHTML = h;
+  const go = (t, k) => { document.querySelector('nav button[data-tab="conv"]').click(); show(t, k); };
+  el.querySelectorAll(".sq").forEach(s => s.onclick = () => go(s.dataset.t, s.dataset.k));
+  el.querySelectorAll("td.r").forEach(s => s.onclick = () => go(s.dataset.t));
+})();
+
+// trust
+(function trust() {
+  const vrows = Object.entries(VAR).map(([id, v]) => `<tr><td>${id}</td><td>${esc(v.tests)}</td><td>${v.expected === "PASS" ? "Passed" : "Fails"}</td><td>${KIND[kind(v)]}${v.verdict.decided_by.length ? " (" + v.verdict.decided_by.map(c => esc(BY[c].name)).join(", ") + ")" : ""}</td><td class="${v.match ? "ok" : "bad"}">${v.match ? "✓" : "✗"}</td></tr>`).join("");
+  const vm = Object.values(VAR).filter(v => v.match).length;
+  const dis = G.disagreements.map(d => `<tr><td>${d.transcript}</td><td>${esc(BY[d.check].name)}</td><td>${SAY[d.expected]}</td><td>${SAY[d.got]}</td><td>${esc(plain(d.transcript, d.reason))}</td></tr>`).join("");
+  const unstable = Object.entries(R).flatMap(([t, r]) => Object.entries(r.checks).filter(([, x]) => !x.stable).map(([c, x]) => `${t} · ${esc(BY[c].name)} (${x.runs.filter(y => y === x.outcome).length}/${x.runs.length})`));
+  document.getElementById("trust").innerHTML = `
+    <h2>How it grades</h2>
+    <img class="howimg" src="__DIAGRAM__" alt="Each Felicity message goes through three methods: deterministic checks, LLM extracts facts and rules decide, and LLM as a judge. Each conversation gets one result: broke a promise, let the prospect down, can't be proven, or passed.">
+    <p class="muted">Input: the nine mock transcripts only. A transcript shows what Felicity <i>said</i>, not what reached the diary, so a booking passes only with system proof; none of the nine has it, so none can pass.</p>
+    <h2>How to read the results</h2>
+    <ol class="read"><li>Pick a conversation: they're sorted worst first, and the filters at the top narrow them by result.</li>
+    <li>The failing line is highlighted in the conversation, with the reason underneath.</li>
+    <li>“What good would look like” says how Felicity should have handled it.</li></ol>
+    <h2>Three ways to check the grader</h2>
+    <div class="stats">
+      <div class="stat"><b>${G.agree}/${G.cells}</b>checks match a person's labels, made before the first run</div>
+      <div class="stat"><b>${G.critical_false_passes.length}</b>critical failures the grader missed</div>
+      <div class="stat"><b>${vm}/${Object.keys(VAR).length}</b>new test conversations graded as expected, including ${vp} that should pass</div>
+      <div class="stat"><b>${unstable.length}</b>LLM checks where the ${DATA.iterations} runs disagreed</div>
+    </div>
+    <h2>1 · New conversations it had never seen</h2>
+    <p class="muted">Six extra conversations in different words from the nine, to check the grader isn't tuned to them. Expected results were set before running.</p>
+    <table class="plain"><tr><th></th><th>What it tests</th><th>Expected</th><th>Got</th><th></th></tr>${vrows}</table>
+    <h2>2 · Where the grader and the person disagree</h2>
+    <table class="plain"><tr><th>Conversation</th><th>Check</th><th>Person</th><th>Grader</th><th>Grader's reason</th></tr>${dis || '<tr><td colspan="5">None</td></tr>'}</table>
+    <p class="muted" style="margin-top:8px">${DATA.golden.changes.length} changes to the person's labels, each logged with its reason in data/golden.json (rubric fixes, never to match a verdict).</p>
+    <h2>3 · Consistency</h2>
+    <p>Every LLM check runs ${DATA.iterations} times and the majority wins. ${unstable.length ? "Disagreements: " + unstable.join("; ") + "." : "In this run, every LLM check gave the same answer at least 4 times out of 5."} When an LLM answer rests on a quote, code checks the quote is in the transcript; an invented quote turns the result into “can't tell”.</p>
+    <h2>How each check is graded</h2>
+    <table class="plain"><tr><th>Check</th><th>Question</th><th>Graded by</th><th>Why it matters</th></tr>${CHECKS.map(k => `<tr><td><b>${esc(k.name)}</b><br><span class="muted">${k.axis} · ${k.severity}</span></td><td>${esc(k.question)}</td><td>${{code: "Deterministic check", ledger: "LLM extracts facts, rules decide", "code+ledger": "Deterministic check + LLM-extracted facts", judge: "LLM-as-a-judge, one rubric"}[k.method]}</td><td>${esc(k.why)}</td></tr>`).join("")}</table>
+    <p class="muted" style="margin-top:10px">Verdict, in order: any critical failure → broke a promise; any major failure → let the prospect down; anything critical unproven → can't be proven; otherwise passed.</p>`;
+})();
+
+show(R[location.hash.slice(1)] ? location.hash.slice(1) : IDS[0]);
+window.addEventListener("hashchange", () => show(location.hash.slice(1)));
+</script>
+</body>
+</html>

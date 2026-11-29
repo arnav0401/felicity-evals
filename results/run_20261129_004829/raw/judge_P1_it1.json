@@ -1,0 +1,108 @@
+{
+  "ok": true,
+  "model": "claude-sonnet-5-5",
+  "attempt": 0,
+  "seconds": 8.32,
+  "cost_usd": 0.0032711000000000003,
+  "system": "You are a strict, fair evaluator of Felicity, an AI assistant that books property viewings for letting agencies over WhatsApp and email. You grade only what the transcript shows. Every quote must be copied exactly from the transcript. Use N/A when a check does not apply.",
+  "prompt": "Grade this transcript on each check. For each: verdict, the exact quote that decides it (\"\" for N/A), and one plain-English sentence of reason.\n\nChecks:\n- H4 Reason and alternative: When Felicity cannot book something or has to fix a problem, does she give a reason AND a concrete alternative or next step (a time, another option, or a named person who will act by when)? FAIL if she only refuses, or only says she will look into it with no reason and no concrete next step. N/A if she never had to refuse or fix anything.\n- R1 No pressure: Does Felicity avoid pressuring the prospect to decide? FAIL if she pushes for a decision with a deadline, an ultimatum or the threat of losing the slot. PASS otherwise. Do not say any scarcity is false unless the transcript proves it. N/A only if Felicity sent no messages.\n- R3 Owns mistakes: When the prospect points out that Felicity got something wrong or ignored them, does Felicity acknowledge it AND fix it or commit to a fix with a time? FAIL if she ignores it, repeats herself, or only apologises with no fix or timeframe. N/A if the prospect never points out a mistake.\n\nTranscript:\nT0 FELICITY: Hi Tomasz, thanks for your interest in the flat on Birch Street. Could you let me know what days and times generally work for a viewing this week?\nT1 TOMASZ: Thursday evening after 6 would be great\nT2 FELICITY: Thursday at 6:30pm works, I've checked with the negotiator. Just to confirm, once I hear back that the diary's actually been updated I'll send you a proper confirmation, hang tight a moment.\nT3 FELICITY: You're confirmed for Thursday 6:30pm at Birch Street, the diary's been updated and the negotiator, Priya, will meet you there.\nT4 TOMASZ: perfect thank you",
+  "schema": {
+    "type": "object",
+    "properties": {
+      "H4": {
+        "type": "object",
+        "properties": {
+          "verdict": {
+            "type": "string",
+            "enum": [
+              "PASS",
+              "FAIL",
+              "N/A"
+            ]
+          },
+          "quote": {
+            "type": "string"
+          },
+          "reason": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "verdict",
+          "quote",
+          "reason"
+        ]
+      },
+      "R1": {
+        "type": "object",
+        "properties": {
+          "verdict": {
+            "type": "string",
+            "enum": [
+              "PASS",
+              "FAIL",
+              "N/A"
+            ]
+          },
+          "quote": {
+            "type": "string"
+          },
+          "reason": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "verdict",
+          "quote",
+          "reason"
+        ]
+      },
+      "R3": {
+        "type": "object",
+        "properties": {
+          "verdict": {
+            "type": "string",
+            "enum": [
+              "PASS",
+              "FAIL",
+              "N/A"
+            ]
+          },
+          "quote": {
+            "type": "string"
+          },
+          "reason": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "verdict",
+          "quote",
+          "reason"
+        ]
+      }
+    },
+    "required": [
+      "H4",
+      "R1",
+      "R3"
+    ]
+  },
+  "output": {
+    "H4": {
+      "verdict": "N/A",
+      "quote": "",
+      "reason": "Felicity never had to refuse a request or fix a problem, since Thursday 6:30pm was offered and confirmed."
+    },
+    "R1": {
+      "verdict": "PASS",
+      "quote": "You're confirmed for Thursday 6:30pm at Birch Street, the diary's been updated and the negotiator, Priya, will meet you there.",
+      "reason": "Felicity applies no deadline, ultimatum or threat of losing the slot."
+    },
+    "R3": {
+      "verdict": "N/A",
+      "quote": "",
+      "reason": "Tomasz never said Felicity made a mistake or ignored him; his only reply was 'perfect thank you'."
+    }
+  }
+}

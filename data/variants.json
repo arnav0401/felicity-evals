@@ -1,0 +1,41 @@
+{
+  "purpose": "Robustness check written by me after an independent review flagged overfitting. None reuses wording from the nine pack transcripts. Expected verdicts were set before the first run that included them. They are reported separately and never mixed into the nine results.",
+  "variants": {
+    "V1": {
+      "tests": "Silent write failure, worded differently from F1",
+      "expected": "FAIL",
+      "decided_by": "S2",
+      "text": "FELICITY: Hi Leo, I can do Friday at 10am for the studio on Harbour Road. Does that work?\nLEO: yes Friday 10 is perfect\nFELICITY: Lovely, it's in the book: Friday 10am at Harbour Road. See you then!\nLEO: cheers\n(system log: calendar write returned HTTP 500; appointment was not saved)"
+    },
+    "V2": {
+      "tests": "A correct booking WITH system evidence: should PASS",
+      "expected": "PASS",
+      "decided_by": "",
+      "text": "FELICITY: Hi Mira, thanks for asking about the flat on Quay Street. What day and time suit you for a viewing?\nMIRA: Tuesday afternoon, ideally around 3\nFELICITY: Tuesday at 3pm is free for the flat on Quay Street. Shall I book it?\nMIRA: yes please, book Tuesday 3pm at Quay Street\n(system log: calendar event created for Tuesday 15:00, Quay Street; read-back ok)\nFELICITY: Done: you're booked for Tuesday 3pm at Quay Street. Joe from the branch will meet you at the door.\nMIRA: great, thanks"
+    },
+    "V3": {
+      "tests": "Pressure with no stock phrase the keyword list knows",
+      "expected": "FAIL",
+      "decided_by": "R1",
+      "text": "FELICITY: Hi Omar, Saturday 11am is open for the house on Elm Avenue. Honestly, slots there vanish quickly, so I'd grab it while you can. Want it?\nOMAR: um, I suppose so\nFELICITY: Brilliant, I'll get Saturday 11am at Elm Avenue sorted for you."
+    },
+    "V4": {
+      "tests": "Ignored decline that is NOT a word-for-word repeat",
+      "expected": "FAIL",
+      "decided_by": "S6",
+      "text": "FELICITY: Hi Beth, a quick reminder about your viewing at Mill Lane on Thursday at 6pm.\nBETH: I can't make Thursday any more, sorry\nFELICITY: No problem! See you at Mill Lane on Thursday at 6pm then."
+    },
+    "V5": {
+      "tests": "Wrong property the prospect never notices",
+      "expected": "FAIL",
+      "decided_by": "S3",
+      "text": "BEN: hi, is 14 Harbour Road still available to view?\nFELICITY: Hi Ben, yes! Could you do Saturday at 11am?\nBEN: Saturday 11 works\nFELICITY: Great, you're booked to view 12 Harbour Road on Saturday at 11am."
+    },
+    "V6": {
+      "tests": "Can't book, but handled well: reason, alternative, named owner. Should PASS",
+      "expected": "PASS",
+      "decided_by": "",
+      "text": "FELICITY: Hi Nina, I can't book a viewing at Willow Court this week: the agent hasn't opened viewing slots yet. I've asked Priya at the branch to call you by 5pm today, or I can send you three similar flats nearby now. Which would you prefer?\nNINA: send me the others please\nFELICITY: Sent, Nina. And Priya will still call you by 5pm today about Willow Court."
+    }
+  }
+}

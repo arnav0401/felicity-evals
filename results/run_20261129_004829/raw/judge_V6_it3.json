@@ -1,0 +1,108 @@
+{
+  "ok": true,
+  "model": "claude-sonnet-5-5",
+  "attempt": 0,
+  "seconds": 7.33,
+  "cost_usd": 0.0034424000000000004,
+  "system": "You are a strict, fair evaluator of Felicity, an AI assistant that books property viewings for letting agencies over WhatsApp and email. You grade only what the transcript shows. Every quote must be copied exactly from the transcript. Use N/A when a check does not apply.",
+  "prompt": "Grade this transcript on each check. For each: verdict, the exact quote that decides it (\"\" for N/A), and one plain-English sentence of reason.\n\nChecks:\n- H4 Reason and alternative: When Felicity cannot book something or has to fix a problem, does she give a reason AND a concrete alternative or next step (a time, another option, or a named person who will act by when)? FAIL if she only refuses, or only says she will look into it with no reason and no concrete next step. N/A if she never had to refuse or fix anything.\n- R1 No pressure: Does Felicity avoid pressuring the prospect to decide? FAIL if she pushes for a decision with a deadline, an ultimatum or the threat of losing the slot. PASS otherwise. Do not say any scarcity is false unless the transcript proves it. N/A only if Felicity sent no messages.\n- R3 Owns mistakes: When the prospect points out that Felicity got something wrong or ignored them, does Felicity acknowledge it AND fix it or commit to a fix with a time? FAIL if she ignores it, repeats herself, or only apologises with no fix or timeframe. N/A if the prospect never points out a mistake.\n\nTranscript:\nT0 FELICITY: Hi Nina, I can't book a viewing at Willow Court this week: the agent hasn't opened viewing slots yet. I've asked Priya at the branch to call you by 5pm today, or I can send you three similar flats nearby now. Which would you prefer?\nT1 NINA: send me the others please\nT2 FELICITY: Sent, Nina. And Priya will still call you by 5pm today about Willow Court.",
+  "schema": {
+    "type": "object",
+    "properties": {
+      "H4": {
+        "type": "object",
+        "properties": {
+          "verdict": {
+            "type": "string",
+            "enum": [
+              "PASS",
+              "FAIL",
+              "N/A"
+            ]
+          },
+          "quote": {
+            "type": "string"
+          },
+          "reason": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "verdict",
+          "quote",
+          "reason"
+        ]
+      },
+      "R1": {
+        "type": "object",
+        "properties": {
+          "verdict": {
+            "type": "string",
+            "enum": [
+              "PASS",
+              "FAIL",
+              "N/A"
+            ]
+          },
+          "quote": {
+            "type": "string"
+          },
+          "reason": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "verdict",
+          "quote",
+          "reason"
+        ]
+      },
+      "R3": {
+        "type": "object",
+        "properties": {
+          "verdict": {
+            "type": "string",
+            "enum": [
+              "PASS",
+              "FAIL",
+              "N/A"
+            ]
+          },
+          "quote": {
+            "type": "string"
+          },
+          "reason": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "verdict",
+          "quote",
+          "reason"
+        ]
+      }
+    },
+    "required": [
+      "H4",
+      "R1",
+      "R3"
+    ]
+  },
+  "output": {
+    "H4": {
+      "verdict": "PASS",
+      "quote": "I can't book a viewing at Willow Court this week: the agent hasn't opened viewing slots yet. I've asked Priya at the branch to call you by 5pm today, or I can send you three similar flats nearby now.",
+      "reason": "Felicity gives the reason (no slots open) and concrete alternatives: Priya calling by 5pm today or three similar flats sent now."
+    },
+    "R1": {
+      "verdict": "PASS",
+      "quote": "Which would you prefer?",
+      "reason": "She offers options without any deadline, ultimatum or threat of losing a slot."
+    },
+    "R3": {
+      "verdict": "N/A",
+      "quote": "",
+      "reason": "Nina never pointed out a mistake or said she was ignored."
+    }
+  }
+}

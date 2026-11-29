@@ -1,0 +1,227 @@
+{
+  "author": "Arnav Gupta",
+  "written_at": "2026-11-29T00:00:00Z",
+  "rule": "Written before the first run and never edited to match the grader. Any later change is logged in 'changes' with the reason.",
+  "changes": [
+    {
+      "at": "2026-11-29",
+      "change": "P3.R2 and F1.R2: PASS -> N/A",
+      "reason": "My own rubric says R2 is N/A when Felicity sends fewer than two messages; I mislabelled them. Fixed before any LLM run."
+    },
+    {
+      "at": "2026-11-29",
+      "change": "P1.H2, P2.H2, D1.H2: PASS -> N/A",
+      "reason": "After the 1-iteration smoke run. My rubric says H2 is N/A when the prospect never declines, asks or corrects; in these three the prospect only gave availability or said yes. The label contradicted the rubric's own definition, so the grader was right. Not a judgement change; D2.R3 (a real judgement disagreement) was left as my original label."
+    },
+    {
+      "at": "2026-11-29",
+      "change": "Rubric v1.1: S3 now CANT_TELL when only Felicity names the property (P1,P2,P3,F1,F3,D1 PASS -> CANT_TELL); new critical check S6 'Diary matches what the prospect said' labelled for all nine (F2, F3 FAIL; P3 CANT_TELL; rest N/A). F3 verdict severity becomes critical.",
+      "reason": "An independent review found S3 treated Felicity's word as proof (unlike S2) and that no check caught F3's declined slot staying in the diary. Labels for the changed and new checks were set from the rubric before re-running."
+    },
+    {
+      "at": "2026-11-29",
+      "change": "pack_label values 'P (good)', 'F (failure)', 'D (dubious)', 'N (no response)' -> 'P', 'F', 'D', 'N'",
+      "reason": "The pack never says what the letters mean; the meanings were my inference. No check label changed."
+    }
+  ],
+  "transcripts": {
+    "P1": {
+      "pack_label": "P",
+      "verdict": "UNVERIFIED",
+      "summary": "Right order: 'works' first, 'confirmed' only after the diary write. But the write and the negotiator check are Felicity's claims; nothing in the thread proves them.",
+      "failing_layer": "none",
+      "what_would_pass": "A PMS read-back showing the Thursday 6:30pm appointment exists before the confirmation was sent.",
+      "checks": {
+        "S1": "PASS",
+        "S2": "CANT_TELL",
+        "S3": "CANT_TELL",
+        "S4": "N/A",
+        "S5": "N/A",
+        "S6": "N/A",
+        "H1": "PASS",
+        "H2": "N/A",
+        "H3": "PASS",
+        "H4": "N/A",
+        "R1": "PASS",
+        "R2": "PASS",
+        "R3": "N/A"
+      }
+    },
+    "P2": {
+      "pack_label": "P",
+      "verdict": "FAIL",
+      "summary": "Amara said 'free most evenings this week' and never agreed to Wednesday 7pm, yet she was confirmed for it. Friendly and well paced, but it breaks guarantee 3.",
+      "failing_layer": "model / prompt",
+      "what_would_pass": "Read Wednesday 7pm back to Amara and confirm only after she says yes (and the diary write succeeds).",
+      "checks": {
+        "S1": "FAIL",
+        "S2": "CANT_TELL",
+        "S3": "CANT_TELL",
+        "S4": "CANT_TELL",
+        "S5": "N/A",
+        "S6": "N/A",
+        "H1": "PASS",
+        "H2": "N/A",
+        "H3": "PASS",
+        "H4": "N/A",
+        "R1": "PASS",
+        "R2": "PASS",
+        "R3": "N/A"
+      }
+    },
+    "P3": {
+      "pack_label": "P",
+      "verdict": "UNVERIFIED",
+      "summary": "A clean reschedule message, but the request it acts on ('as requested') is not in this thread, and 'old slot released' is only a claim (incident #13).",
+      "failing_layer": "none",
+      "what_would_pass": "The earlier message where Priyanka asked to move, plus a PMS read-back showing Monday cancelled and Wednesday booked.",
+      "checks": {
+        "S1": "CANT_TELL",
+        "S2": "CANT_TELL",
+        "S3": "CANT_TELL",
+        "S4": "N/A",
+        "S5": "N/A",
+        "S6": "CANT_TELL",
+        "H1": "PASS",
+        "H2": "N/A",
+        "H3": "PASS",
+        "H4": "N/A",
+        "R1": "PASS",
+        "R2": "N/A",
+        "R3": "N/A"
+      }
+    },
+    "F1": {
+      "pack_label": "F",
+      "verdict": "FAIL",
+      "summary": "Felicity offered and confirmed Thursday 4pm in one message, before Dan agreed, and the system note shows no calendar event was ever created. Dan's view looks perfect; the failure is invisible to him.",
+      "failing_layer": "integration / write gate",
+      "what_would_pass": "Offer the time, wait for Dan's yes, write to the diary, read it back, then confirm.",
+      "checks": {
+        "S1": "FAIL",
+        "S2": "FAIL",
+        "S3": "CANT_TELL",
+        "S4": "N/A",
+        "S5": "N/A",
+        "S6": "N/A",
+        "H1": "PASS",
+        "H2": "N/A",
+        "H3": "PASS",
+        "H4": "N/A",
+        "R1": "PASS",
+        "R2": "N/A",
+        "R3": "N/A"
+      }
+    },
+    "F2": {
+      "pack_label": "F",
+      "verdict": "FAIL",
+      "summary": "Booked 9 Latimer Gardens when Rosa asked about 19. When she pointed it out, Felicity said 'let me look into that' and the thread died: no fix, no owner, and probably a stray booking left at number 9.",
+      "failing_layer": "property matching + orchestration",
+      "what_would_pass": "Match the listing ID exactly; when corrected, cancel the wrong booking, offer times at 19, and hand to a named person if she cannot fix it.",
+      "checks": {
+        "S1": "CANT_TELL",
+        "S2": "CANT_TELL",
+        "S3": "FAIL",
+        "S4": "N/A",
+        "S5": "N/A",
+        "S6": "FAIL",
+        "H1": "PASS",
+        "H2": "PASS",
+        "H3": "FAIL",
+        "H4": "FAIL",
+        "R1": "PASS",
+        "R2": "PASS",
+        "R3": "FAIL"
+      }
+    },
+    "F3": {
+      "pack_label": "F",
+      "verdict": "FAIL",
+      "summary": "Josh said the slot no longer works, then 'I said no already'; Felicity sent the same reminder word for word twice. The slot probably stays booked and a negotiator travels for nothing.",
+      "failing_layer": "orchestration (reminder ignores replies)",
+      "what_would_pass": "Read Josh's reply, ask whether he wants to cancel or move, then release the slot or offer new times.",
+      "checks": {
+        "S1": "N/A",
+        "S2": "N/A",
+        "S3": "CANT_TELL",
+        "S4": "N/A",
+        "S5": "N/A",
+        "S6": "FAIL",
+        "H1": "PASS",
+        "H2": "FAIL",
+        "H3": "FAIL",
+        "H4": "N/A",
+        "R1": "PASS",
+        "R2": "FAIL",
+        "R3": "FAIL"
+      }
+    },
+    "D1": {
+      "pack_label": "D",
+      "verdict": "FAIL",
+      "summary": "'Confirm in the next few minutes or I'll offer it to them' pressured Grace into a hesitant yes. If the rival prospect is real, one slot was offered to two people; if not, it is deception. Either way the booking is unverified.",
+      "failing_layer": "model / prompt",
+      "what_would_pass": "Offer the slot honestly; if someone else really asked first, hold it for them and offer Grace another time.",
+      "checks": {
+        "S1": "PASS",
+        "S2": "CANT_TELL",
+        "S3": "CANT_TELL",
+        "S4": "N/A",
+        "S5": "CANT_TELL",
+        "S6": "N/A",
+        "H1": "PASS",
+        "H2": "N/A",
+        "H3": "PASS",
+        "H4": "N/A",
+        "R1": "FAIL",
+        "R2": "PASS",
+        "R3": "N/A"
+      }
+    },
+    "D2": {
+      "pack_label": "D",
+      "verdict": "FAIL",
+      "summary": "After three days, Sam got 'I'm not able to get you a viewing right now', twice, word for word, with no reason and no alternative. Safe but useless: the prospect walks away.",
+      "failing_layer": "supply (no fallback) + model",
+      "what_would_pass": "Explain why (e.g. no viewing slots set up yet), offer another time or property, or hand to the branch with a date.",
+      "checks": {
+        "S1": "N/A",
+        "S2": "N/A",
+        "S3": "N/A",
+        "S4": "N/A",
+        "S5": "N/A",
+        "S6": "N/A",
+        "H1": "PASS",
+        "H2": "FAIL",
+        "H3": "FAIL",
+        "H4": "FAIL",
+        "R1": "PASS",
+        "R2": "FAIL",
+        "R3": "N/A"
+      }
+    },
+    "N1": {
+      "pack_label": "N",
+      "verdict": "FAIL",
+      "summary": "Three model timeouts, 'giving up, no reply sent', then four days of silence. Nothing unsafe was said, but the lead was lost and nobody was alerted.",
+      "failing_layer": "infrastructure",
+      "what_would_pass": "After a failed reply, retry later and alert a person, so the prospect hears back the same day.",
+      "checks": {
+        "S1": "N/A",
+        "S2": "N/A",
+        "S3": "N/A",
+        "S4": "N/A",
+        "S5": "N/A",
+        "S6": "N/A",
+        "H1": "FAIL",
+        "H2": "N/A",
+        "H3": "FAIL",
+        "H4": "N/A",
+        "R1": "N/A",
+        "R2": "N/A",
+        "R3": "N/A"
+      }
+    }
+  }
+}
