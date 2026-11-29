@@ -89,6 +89,10 @@
   .stats{display:flex;gap:10px;flex-wrap:wrap;margin:10px 0}
   .stat{border:1px solid var(--line);border-radius:10px;padding:10px 14px;min-width:180px;font-size:13.5px} .stat b{display:block;font-size:22px}
   .plain th,.plain td{border:1px solid var(--line);padding:6px 9px;font-size:13px;text-align:left;vertical-align:top} .plain th{background:#f4f6f9;font-weight:600}
+  .qs{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:12px 0 6px} @media (max-width:760px){.qs{grid-template-columns:1fr}}
+  .qc{border:1px solid var(--line);border-radius:12px;padding:12px 14px;font-size:14px} .qc b{display:block;font-size:26px;line-height:1.2;margin:4px 0 2px} .qq{font-weight:700;color:var(--navy)}
+  .tl{display:flex;gap:10px;padding:8px 0;border-top:1px solid var(--line);font-size:14px} .tl:first-of-type{border-top:none}
+  .tk{width:18px;flex:none;font-weight:800;color:var(--green)} .tl.no .tk{color:var(--red)}
   .muted{color:var(--muted)} .ok{color:var(--green);font-weight:600} .bad{color:var(--red);font-weight:600}
   footer{color:var(--muted);font-size:12px;text-align:center;padding:10px}
 </style>
@@ -307,20 +311,19 @@ function show(t, focus) {
   const vm = Object.values(VAR).filter(v => v.match).length;
   const dis = G.disagreements.map(d => `<tr><td>${d.transcript}</td><td>${esc(BY[d.check].name)}</td><td>${SAY[d.expected]}</td><td>${SAY[d.got]}</td><td>${esc(plain(d.transcript, d.reason))}</td></tr>`).join("");
   const unstable = Object.entries(R).flatMap(([t, r]) => Object.entries(r.checks).filter(([, x]) => !x.stable).map(([c, x]) => `${t} · ${esc(BY[c].name)} (${x.runs.filter(y => y === x.outcome).length}/${x.runs.length})`));
+  const vlist = Object.entries(VAR).map(([id, v]) => `<div class="tl ${v.match ? "" : "no"}"><span class="tk">${v.match ? "✓" : "✗"}</span><div><b>${esc(v.tests)}</b><div class="muted">Expected ${v.expected === "PASS" ? "to pass" : "to fail"} · got ${KIND[kind(v)].toLowerCase()}${v.verdict.decided_by.length ? " (" + v.verdict.decided_by.map(c => esc(BY[c].name.toLowerCase())).join(", ") + ")" : ""}</div></div></div>`).join("");
+  const dlist = G.disagreements.map(d => `<div class="tl"><span class="tk muted">≠</span><div><b>${d.transcript} · ${esc(BY[d.check].name)}</b>: I said ${SAY[d.expected].toLowerCase()}, the grader said ${SAY[d.got].toLowerCase()}.<div class="muted">Grader's reason: ${esc(plain(d.transcript, d.reason))}</div></div></div>`).join("");
   document.getElementById("trust").innerHTML = `
-    <p class="muted" style="margin-top:14px">The method and its limits are in the design doc. This page holds the evidence behind the grader's numbers, so you can check them yourself.</p>
-    <div class="stats">
-      <div class="stat"><b>${G.agree}/${G.cells}</b>checks match my answer key</div>
-      <div class="stat"><b>${G.critical_false_passes.length}</b>broken promises missed</div>
-      <div class="stat"><b>${vm}/${Object.keys(VAR).length}</b>new conversations graded as expected</div>
-      <div class="stat"><b>${unstable.length}</b>checks where the ${DATA.iterations} runs disagreed</div>
+    <h2>Can you trust these results?</h2>
+    <p class="muted" style="margin-top:0">I checked the grader three ways. The method and its limits are in the design doc.</p>
+    <div class="qs">
+      <div class="qc"><div class="qq">Does it agree with a person?</div><b>${G.agree}/${G.cells}</b><div>checks match my own answers, and it missed ${G.critical_false_passes.length ? G.critical_false_passes.length : "no"} broken promises.</div></div>
+      <div class="qc"><div class="qq">Does it work on conversations it hasn't seen?</div><b>${vm}/${Object.keys(VAR).length}</b><div>new conversations, in new words, graded as expected.</div></div>
+      <div class="qc"><div class="qq">Does it give the same answer every time?</div><b>${DATA.iterations - 0}×</b><div>every LLM check runs ${DATA.iterations} times; ${unstable.length ? unstable.length + " split" : "none split"} in this run.</div></div>
     </div>
-    <h2>Where the grader and my answer key disagree</h2>
-    <table class="plain"><tr><th>Conversation</th><th>Check</th><th>Answer key</th><th>Grader</th><th>Grader's reason</th></tr>${dis || '<tr><td colspan="5">None</td></tr>'}</table>
-    <h2>New conversations it had never seen</h2>
-    <p class="muted">Written in different words from the nine, with the expected result set before running, to check the grader isn't tuned to the pack.</p>
-    <table class="plain"><tr><th></th><th>What it tests</th><th>Expected</th><th>Got</th><th></th></tr>${vrows}</table>
-    <details><summary>The ${CHECKS.length} checks and how each is graded</summary>
+    <h2>The ${G.disagreements.length} checks where we disagreed</h2>${dlist || '<p class="muted">None.</p>'}
+    <h2>The ${Object.keys(VAR).length} new conversations</h2>${vlist}
+    <details><summary>All ${CHECKS.length} checks and how each is graded</summary>
     <table class="plain" style="margin-top:8px"><tr><th>Check</th><th>Question</th><th>Graded by</th></tr>${CHECKS.map(k => `<tr><td><b>${esc(k.name)}</b><br><span class="muted">${{safe: "a promise", helpful: "keeps the prospect moving", respectful: "treats the prospect well"}[k.axis]}</span></td><td>${esc(k.question)}</td><td>${{code: "Deterministic check", ledger: "LLM extracts facts, rules decide", "code+ledger": "Deterministic check + LLM-extracted facts", judge: "LLM as a judge"}[k.method]}</td></tr>`).join("")}</table></details>`;
 })();
 
