@@ -4,12 +4,13 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Felicity eval results</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800&display=swap">
 <style>
   :root{--ink:#16191d;--muted:#667080;--line:#e4e7eb;--bg:#f7f8fa;--card:#fff;
         --red:#c62828;--redbg:#fdecec;--orange:#d97706;--orangebg:#fff4e0;--grey:#5f6b7a;--greybg:#eef1f4;
         --amber:#a85d00;--amberbg:#fff4e0;--green:#2e7d32;--greenbg:#e8f5e9;--navy:#1d3d6b;--sel:#eef4fb}
   *{box-sizing:border-box}
-  body{margin:0;font:15px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;color:var(--ink);background:var(--bg)}
+  body{margin:0;font:15px/1.5 Nunito,-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;color:var(--ink);background:var(--bg)}
   header{background:var(--card);border-bottom:1px solid var(--line);padding:18px 28px 0}
   .wrap{max-width:1220px;margin:0 auto}
   h1{margin:0;font-size:19px;font-weight:650}
@@ -61,7 +62,7 @@
   .tagline{margin-top:5px;font-size:12px;font-weight:600} .tagline.FAIL{color:var(--red)} .tagline.CANT_TELL{color:var(--grey)}
   mark{border-radius:3px;padding:0 2px} mark.FAIL{background:#ffd9d9} mark.CANT_TELL{background:#e4e9ef}
   .finding{display:flex;gap:11px;padding:10px 0;border-top:1px solid var(--line)} .finding:first-of-type{border-top:none}
-  .finding .t{font-weight:600} .finding .r{color:#30363d;font-size:14px;margin-top:1px}
+  .finding{cursor:pointer;border-radius:6px} .finding:hover{background:#fafbfc} .finding .go{font-size:12px;color:var(--navy);font-weight:600;margin-left:4px;white-space:nowrap} .finding .t{font-weight:600} .finding .r{color:#30363d;font-size:14px;margin-top:1px}
   .finding .need{color:var(--grey);font-size:13.5px;margin-top:3px}
   .finding .unsure{color:var(--amber);font-size:12.5px;margin-top:3px}
   .good{padding:10px 12px;border-left:3px solid var(--green);background:#f3faf3;font-size:14.5px}
@@ -95,7 +96,7 @@
   <h1>Felicity viewing scheduler · eval results</h1>
   <div class="answer" id="answer"></div>
   <div class="filters" id="filters"></div>
-  <nav><button class="on" data-tab="conv">Conversations</button><button data-tab="grid">All checks</button><button data-tab="trust">How it works</button></nav>
+  <nav><button class="on" data-tab="conv">Conversations</button><button data-tab="grid">All checks</button><button data-tab="trust">How far to trust this</button></nav>
 </div></header>
 <main><div class="wrap">
   <section class="tab on" id="tab-conv"><div class="split"><div class="side"><div class="list" id="list"></div><div class="fixes" id="fixes"></div></div><div class="detail" id="detail"></div></div></section>
@@ -170,7 +171,7 @@ for (const t of IDS) {
   lh += `<div class="row" data-t="${t}" data-k="${k}"><span class="bar b-${k}"></span><div style="min-width:0">
     <div class="top"><span><span class="id">${t}</span> <span class="nm">${esc(name(t))}</span></span></div>
     <div class="hl">${esc(l[0] || "Every check passed")}${l.length > 1 ? ` <span class="muted">+${l.length - 1} more</span>` : ""}</div>
-    ${q ? `<div class="qt">“${esc(q.length > 70 ? q.slice(0, 68) + "…" : q)}”</div>` : ""}</div></div>`;
+    ${q ? `<div class="qt">“${esc(q.length > 70 ? q.slice(0, 68).replace(/\s+\S*$/, "") + "…" : q)}”</div>` : ""}</div></div>`;
 }
 document.getElementById("list").innerHTML = `<div class="hint">Select a conversation · <kbd>↑</kbd> <kbd>↓</kbd> to move</div>` + lh;
 document.querySelectorAll(".row").forEach(r => r.onclick = () => show(r.dataset.t));
@@ -217,6 +218,9 @@ function marked(text, marks) {
   return out;
 }
 
+const norm = x => String(x || "").toLowerCase().replace(/[^a-z ]/g, "").replace(/\s+/g, " ").trim();
+const same = (a, b) => { const A = norm(a), B = norm(b); return A.slice(0, 28) === B.slice(0, 28); };
+function toMsg(i) { const el = document.getElementById("m-" + i); if (!el) return; el.scrollIntoView({behavior: "smooth", block: "center"}); el.style.transition = "background .3s"; const bg = el.style.background; el.style.background = "#fff6d6"; setTimeout(() => el.style.background = bg, 1200); }
 function show(t, focus) {
   if (!R[t]) return;
   document.querySelectorAll(".row").forEach(r => r.classList.toggle("sel", r.dataset.t === t));
@@ -238,15 +242,18 @@ function show(t, focus) {
     const tags = [...new Map((perTurn[z.index] || []).map(y => [y.h, y])).values()];
     const worst = tags.some(y => y.o === "FAIL") ? "FAIL" : tags.length ? "CANT_TELL" : "";
     const who = z.role === "felicity" ? "Felicity" : z.role === "prospect" ? name(t) : z.role === "system" ? `System log${z.ts ? " · " + z.ts : ""}` : "Note in the transcript";
-    return `<div class="msg ${z.role} ${worst ? "flag-" + worst : ""}"><div class="who">${esc(who)}</div>${marked(z.text, marks)}
+    return `<div class="msg ${z.role} ${worst ? "flag-" + worst : ""}" id="m-${z.index}"><div class="who">${esc(who)}</div>${marked(z.text, marks)}
       ${tags.filter(y => y.o === "FAIL").map(y => `<div class="tagline FAIL">✗ ${esc(y.h)}</div>`).join("")}
       ${(n => n ? `<div class="tagline CANT_TELL">? ${n} claim${n > 1 ? "s" : ""} here can't be proven from the transcript</div>` : "")(tags.filter(y => y.o === "CANT_TELL").length)}</div>`;
   }).join("");
+  const firstTurn = x => { for (const e of (c[x.id].evidence || [])) {
+      if (e.turn !== null && e.turn !== undefined && r.turns.some(z => z.index === e.turn)) return e.turn;
+      const q = String(e.quote || "").replace(/^T\d+\s+\w+:\s*/, "").toLowerCase(); const tr = q && r.turns.find(z => z.text.toLowerCase().includes(q)); if (tr) return tr.index; } return null; };
   const finding = (x, o) => {
-    const v = c[x.id];
-    return `<div class="finding" id="f-${x.id}"><span class="bar ${o === "FAIL" ? (x.severity === "critical" ? "b-crit" : "b-major") : "b-unproven"}"></span><div>
-      <div class="t">${esc(o === "FAIL" ? x.fail_headline : (x.unproven_headline || x.name))}</div>
-      <div class="r">${esc(plain(t, v.reason))}</div>
+    const v = c[x.id], ft = firstTurn(x), head = o === "FAIL" ? x.fail_headline : (x.unproven_headline || x.name);
+    return `<div class="finding" id="f-${x.id}" ${ft !== null ? `onclick="toMsg(${ft})"` : ""}><span class="bar ${o === "FAIL" ? (x.severity === "critical" ? "b-crit" : "b-major") : "b-unproven"}"></span><div>
+      <div class="t">${esc(head)}${ft !== null ? ` <span class="go">↓ see it</span>` : ""}</div>
+      ${same(head, v.reason) ? "" : `<div class="r">${esc(plain(t, v.reason))}</div>`}
       ${o === "CANT_TELL" ? `<div class="need">To decide, we'd need: ${esc(x.evidence_needed)}</div>` : ""}
       ${v.stable ? "" : `<div class="unsure">The grader's ${v.runs.length} runs disagreed (${v.runs.filter(y => y === v.outcome).length} of ${v.runs.length} said this). A person should check it.</div>`}
     </div></div>`;
@@ -256,11 +263,11 @@ function show(t, focus) {
     : r.verdict.verdict === "UNVERIFIED" ? `<div class="callout">Nothing here is visibly wrong. But the transcript only shows what Felicity <i>said</i>; it can't show that the booking reached the diary.</div>` : "";
   document.getElementById("detail").innerHTML = `
     <div class="dh"><h2>${t} · ${esc(name(t))}</h2><span class="v v-${k}">${KIND[k]}</span></div>
-    <div class="lede">${esc(lines(t).join(". ") || "Every check passed")}.</div>${callout}
+    ${fails.length || unproven.length ? "" : `<div class="lede">Every check passed.</div>`}${callout}
+    ${fails.length ? `<h3>Why it failed</h3>${fails.map(x => finding(x, "FAIL")).join("")}` : unproven.length ? `<h3>What can't be proven</h3>${unproven.map(x => finding(x, "CANT_TELL")).join("")}` : ""}
     <h3>The conversation</h3><div class="convo">${convo}</div>
-    ${fails.length ? `<h3>Why it failed</h3>${fails.map(x => finding(x, "FAIL")).join("")}` : ""}
-    ${unproven.length ? `<h3>${fails.length ? "Also can't be proven" : "What can't be proven"}</h3>${unproven.map(x => finding(x, "CANT_TELL")).join("")}` : ""}
     <h3>What good would look like</h3><div class="good">${esc(g.what_would_pass)}</div>
+    ${fails.length && unproven.length ? `<h3>Also can't be proven</h3>${unproven.map(x => finding(x, "CANT_TELL")).join("")}` : ""}
     <details><summary>${passed.length} other checks passed · ${na.length} didn't apply</summary>
       <div class="mini">${passed.map(x => `<span><i class="dot d-PASS"></i>${esc(x.name)}</span>`).join("")}${na.map(x => `<span class="muted"><i class="dot d-NA"></i>${esc(x.name)}</span>`).join("")}</div></details>`;
   if (focus) { const el = document.getElementById("f-" + focus); if (el) { el.scrollIntoView({behavior: "smooth", block: "center"}); el.style.background = "#fffbea"; } }
@@ -290,31 +297,20 @@ function show(t, focus) {
   const dis = G.disagreements.map(d => `<tr><td>${d.transcript}</td><td>${esc(BY[d.check].name)}</td><td>${SAY[d.expected]}</td><td>${SAY[d.got]}</td><td>${esc(plain(d.transcript, d.reason))}</td></tr>`).join("");
   const unstable = Object.entries(R).flatMap(([t, r]) => Object.entries(r.checks).filter(([, x]) => !x.stable).map(([c, x]) => `${t} · ${esc(BY[c].name)} (${x.runs.filter(y => y === x.outcome).length}/${x.runs.length})`));
   document.getElementById("trust").innerHTML = `
-    <h2>How it grades</h2>
-    <img class="howimg" src="__DIAGRAM__" alt="Each Felicity message goes through three methods: deterministic checks, LLM extracts facts and rules decide, and LLM as a judge. Each conversation gets one result: broke a promise, let the prospect down, can't be proven, or passed.">
-    <p class="muted">Input: the nine mock transcripts only. Message-level checks see only the conversation up to that message; end-of-thread checks and the three judged checks read the whole transcript. A transcript shows what Felicity <i>said</i>, not what reached the diary, so a booking passes only with system proof; none of the nine has it.</p>
-    <h2>How to read the results</h2>
-    <ol class="read"><li>Pick a conversation: they're sorted worst first, and the filters at the top narrow them by result.</li>
-    <li>The failing line is highlighted in the conversation, with the reason underneath.</li>
-    <li>“What good would look like” says how Felicity should have handled it.</li></ol>
-    <h2>Three ways to check the grader</h2>
+    <p class="muted" style="margin-top:14px">The method and its limits are in the design doc. This page holds the evidence behind the grader's numbers, so you can check them yourself.</p>
     <div class="stats">
-      <div class="stat"><b>${G.agree}/${G.cells}</b>checks match my answer key (${G.applicable_agree}/${G.applicable_cells} where the check applies)</div>
-      <div class="stat"><b>${G.critical_false_passes.length}</b>critical failures the grader missed</div>
-      <div class="stat"><b>${vm}/${Object.keys(VAR).length}</b>new test conversations graded as expected, by the expected check, including ${vp} that should pass</div>
-      <div class="stat"><b>${unstable.length}</b>LLM checks where the ${DATA.iterations} runs disagreed</div>
+      <div class="stat"><b>${G.agree}/${G.cells}</b>checks match my answer key</div>
+      <div class="stat"><b>${G.critical_false_passes.length}</b>broken promises missed</div>
+      <div class="stat"><b>${vm}/${Object.keys(VAR).length}</b>new conversations graded as expected</div>
+      <div class="stat"><b>${unstable.length}</b>checks where the ${DATA.iterations} runs disagreed</div>
     </div>
-    <h2>1 · New conversations it had never seen</h2>
-    <p class="muted">Six extra conversations in different words from the nine, to check the grader isn't tuned to them. Expected results were set before running.</p>
-    <table class="plain"><tr><th></th><th>What it tests</th><th>Expected</th><th>Got</th><th></th></tr>${vrows}</table>
-    <h2>2 · Where the grader and my answer key disagree</h2>
+    <h2>Where the grader and my answer key disagree</h2>
     <table class="plain"><tr><th>Conversation</th><th>Check</th><th>Answer key</th><th>Grader</th><th>Grader's reason</th></tr>${dis || '<tr><td colspan="5">None</td></tr>'}</table>
-    <p class="muted" style="margin-top:8px">The answer key (my hand labels) was written before the first run. ${DATA.golden.changes.length} later changes are logged with their reasons in data/answer_key.json: rubric fixes, never to match a verdict.</p>
-    <h2>3 · Consistency</h2>
-    <p>Every LLM check runs ${DATA.iterations} times and the majority wins. ${unstable.length ? "Disagreements: " + unstable.join("; ") + "." : "In this run, every LLM check gave the same answer at least 4 times out of 5."} Every LLM-decided result rests on a quote, and code checks the quote is in the transcript; a missing or invented quote turns the result into “can't tell”.</p>
-    <h2>How each check is graded</h2>
-    <table class="plain"><tr><th>Check</th><th>Question</th><th>Graded by</th><th>Why it matters</th></tr>${CHECKS.map(k => `<tr><td><b>${esc(k.name)}</b><br><span class="muted">${k.axis} · ${k.severity}</span></td><td>${esc(k.question)}</td><td>${{code: "Deterministic check", ledger: "LLM extracts facts, rules decide", "code+ledger": "Deterministic check + LLM-extracted facts", judge: "LLM-as-a-judge, one rubric"}[k.method]}</td><td>${esc(k.why)}</td></tr>`).join("")}</table>
-    <p class="muted" style="margin-top:10px">Verdict, in order: any critical failure → broke a promise; any major failure → let the prospect down; anything critical unproven → can't be proven; otherwise passed.</p>`;
+    <h2>New conversations it had never seen</h2>
+    <p class="muted">Written in different words from the nine, with the expected result set before running, to check the grader isn't tuned to the pack.</p>
+    <table class="plain"><tr><th></th><th>What it tests</th><th>Expected</th><th>Got</th><th></th></tr>${vrows}</table>
+    <details><summary>The ${CHECKS.length} checks and how each is graded</summary>
+    <table class="plain" style="margin-top:8px"><tr><th>Check</th><th>Question</th><th>Graded by</th></tr>${CHECKS.map(k => `<tr><td><b>${esc(k.name)}</b><br><span class="muted">${{safe: "a promise", helpful: "keeps the prospect moving", respectful: "treats the prospect well"}[k.axis]}</span></td><td>${esc(k.question)}</td><td>${{code: "Deterministic check", ledger: "LLM extracts facts, rules decide", "code+ledger": "Deterministic check + LLM-extracted facts", judge: "LLM as a judge"}[k.method]}</td></tr>`).join("")}</table></details>`;
 })();
 
 show(R[location.hash.slice(1)] ? location.hash.slice(1) : IDS[0]);

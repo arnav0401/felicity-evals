@@ -52,6 +52,6 @@ It uses only the Python standard library.
 
 | File | What it is |
 |---|---|
-| `results/latest/report.html` | The interactive report (also published at the link above): conversations worst first, the failing line highlighted, what good would look like, and a "How it works" tab with the grader's accuracy. Built by `report.py` from `report_template.html`. |
+| `results/latest/report.html` | The interactive report (also published at the link above): conversations worst first, the failing line highlighted, what good would look like, and a "How far to trust this" tab with the evidence behind the grader's numbers. Built by `report.py` from `report_template.html`. |
 | `results/latest/summary.md` | The same results as a short text summary |
 | `results/<run>/raw/` | Every LLM call, saved, so the report can be rebuilt and audited without calling Claude |
