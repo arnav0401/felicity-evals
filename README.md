@@ -35,7 +35,7 @@ It uses only the Python standard library.
 | File | What it is |
 |---|---|
 | `data/transcripts.json` | The nine transcripts from the pack, unchanged |
-| `data/rubric.json` | The 13 checks: the question each one asks, how it passes or fails, and why it matters |
+| `data/rubric.json` | The 13 checks: the question each one asks, how it passes or fails, why it matters, and the plain-English headline and fix the report shows |
 | `data/answer_key.json` | My expected result for every check on every transcript, used to grade the grader |
 | `data/variants.json` | Six extra conversations in new wording, with their expected results, to test that the grader isn't tuned to the nine |
 
@@ -52,6 +52,6 @@ It uses only the Python standard library.
 
 | File | What it is |
 |---|---|
-| `results/latest/report.html` | The interactive report (also published at the link above) |
+| `results/latest/report.html` | The interactive report (also published at the link above): conversations worst first, the failing line highlighted, what good would look like, and a "How it works" tab with the grader's accuracy. Built by `report.py` from `report_template.html`. |
 | `results/latest/summary.md` | The same results as a short text summary |
 | `results/<run>/raw/` | Every LLM call, saved, so the report can be rebuilt and audited without calling Claude |

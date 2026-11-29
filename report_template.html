@@ -202,8 +202,8 @@ document.addEventListener("keydown", e => {
   const sev = {critical: 0, major: 1, minor: 2};
   const items = CHECKS.map(k => ({k, fail: Object.keys(R).filter(t => R[t].checks[k.id].outcome === "FAIL")}))
     .filter(x => x.fail.length).sort((a, b) => sev[a.k.severity] - sev[b.k.severity] || b.fail.length - a.fail.length).slice(0, 6);
-  document.getElementById("fixes").innerHTML = `<h4>What to fix first</h4><ol>${items.map(x =>
-    `<li>${esc(x.k.fix)} ${x.fail.map(t => `<span class="chip" data-t="${t}" data-k="${x.k.id}">${t}</span>`).join("")}</li>`).join("")}</ol>`;
+  document.getElementById("fixes").innerHTML = `<h4>What to fix first</h4><div class="muted" style="font-size:12px;margin:-2px 0 4px">Broken promises first, then the most common. Click a code to see it.</div><ol>${items.map(x =>
+    `<li>${esc(x.k.fix)} ${x.fail.map(t => `<span class="chip" data-t="${t}" data-k="${x.k.id}">${t}</span>`).join(" ")}</li>`).join("")}</ol>`;
   document.querySelectorAll("#fixes .chip").forEach(c => c.onclick = () => show(c.dataset.t, c.dataset.k));
 })();
 
