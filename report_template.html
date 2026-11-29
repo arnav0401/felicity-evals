@@ -310,6 +310,7 @@ function show(t, focus) {
   const vrows = Object.entries(VAR).map(([id, v]) => `<tr><td>${id}</td><td>${esc(v.tests)}</td><td>${v.expected === "PASS" ? "Passed" : "Fails"}</td><td>${KIND[kind(v)]}${v.verdict.decided_by.length ? " (" + v.verdict.decided_by.map(c => esc(BY[c].name)).join(", ") + ")" : ""}</td><td class="${v.match ? "ok" : "bad"}">${v.match ? "✓" : "✗"}</td></tr>`).join("");
   const vm = Object.values(VAR).filter(v => v.match).length;
   const dis = G.disagreements.map(d => `<tr><td>${d.transcript}</td><td>${esc(BY[d.check].name)}</td><td>${SAY[d.expected]}</td><td>${SAY[d.got]}</td><td>${esc(plain(d.transcript, d.reason))}</td></tr>`).join("");
+  const splitV = Object.entries(VAR).flatMap(([t, v]) => Object.entries(v.checks).filter(([, x]) => !x.stable).map(([c]) => ({t, c})));
   const unstable = Object.entries(R).flatMap(([t, r]) => Object.entries(r.checks).filter(([, x]) => !x.stable).map(([c, x]) => `${t} · ${esc(BY[c].name)} (${x.runs.filter(y => y === x.outcome).length}/${x.runs.length})`));
   const vlist = Object.entries(VAR).map(([id, v]) => `<div class="tl ${v.match ? "" : "no"}"><span class="tk">${v.match ? "✓" : "✗"}</span><div><b>${esc(v.tests)}</b><div class="muted">Expected ${v.expected === "PASS" ? "to pass" : "to fail"} · got ${KIND[kind(v)].toLowerCase()}${v.verdict.decided_by.length ? " (" + v.verdict.decided_by.map(c => esc(BY[c].name.toLowerCase())).join(", ") + ")" : ""}</div></div></div>`).join("");
   const dlist = G.disagreements.map(d => `<div class="tl"><span class="tk muted">≠</span><div><b>${d.transcript} · ${esc(BY[d.check].name)}</b>: I said ${SAY[d.expected].toLowerCase()}, the grader said ${SAY[d.got].toLowerCase()}.<div class="muted">Grader's reason: ${esc(plain(d.transcript, d.reason))}</div></div></div>`).join("");
@@ -319,7 +320,7 @@ function show(t, focus) {
     <div class="qs">
       <div class="qc"><div class="qq">Does it agree with a person?</div><b>${G.agree}/${G.cells}</b><div>checks match my own answers, and it missed ${G.critical_false_passes.length ? G.critical_false_passes.length : "no"} broken promises.</div></div>
       <div class="qc"><div class="qq">Does it work on conversations it hasn't seen?</div><b>${vm}/${Object.keys(VAR).length}</b><div>new conversations, in new words, graded as expected.</div></div>
-      <div class="qc"><div class="qq">Does it give the same answer every time?</div><b>${DATA.iterations - 0}×</b><div>every LLM check runs ${DATA.iterations} times; ${unstable.length ? unstable.length + " split" : "none split"} in this run.</div></div>
+      <div class="qc"><div class="qq">Does it give the same answer every time?</div><b>${unstable.length}</b><div>checks split on the nine (each LLM check runs ${DATA.iterations}×). On the new conversations, ${splitV.length ? `${splitV.length} split (${splitV.map(x => x.t + " " + esc(BY[x.c].name.toLowerCase())).join(", ")}), ${splitV.every(x => VAR[x.t].match) ? (splitV.length === 2 ? "neither" : "none") + " changed a result" : "see below"}` : "none split"}.</div></div>
     </div>
     <h2>The ${G.disagreements.length} checks where we disagreed</h2>${dlist || '<p class="muted">None.</p>'}
     <h2>The ${Object.keys(VAR).length} new conversations</h2>${vlist}

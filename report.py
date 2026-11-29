@@ -3,61 +3,11 @@
   python3 report.py results/<run>      # rebuild without calling Claude
 """
 
-import base64
-import html
 import json
-import re
 import sys
 from pathlib import Path
 
 ROOT = Path(__file__).parent
-
-
-def _md_to_html(md: str) -> str:
-    """A small markdown converter for the README (headings, lists, tables, bold, code, links)."""
-    out, in_list, in_table = [], False, False
-    for line in md.splitlines():
-        s = line.rstrip()
-        if in_table and not s.startswith("|"):
-            out.append("</table>"); in_table = False
-        if in_list and not re.match(r"^\s*([-*]|\d+\.)\s", s):
-            out.append("</ul>"); in_list = False
-        if not s:
-            continue
-        esc = html.escape(s)
-        esc = re.sub(r"\*\*(.+?)\*\*", r"<b>\1</b>", esc)
-        esc = re.sub(r"`(.+?)`", r"<code>\1</code>", esc)
-        esc = re.sub(r"\[(.+?)\]\((.+?)\)", r'<a href="\2">\1</a>', esc)
-        if s.startswith("|"):
-            cells = [c.strip() for c in esc.strip("|").split("|")]
-            if all(re.fullmatch(r":?-+:?", c) for c in cells):
-                continue
-            if not in_table:
-                out.append('<table class="md">'); in_table = True
-                out.append("<tr>" + "".join(f"<th>{c}</th>" for c in cells) + "</tr>")
-            else:
-                out.append("<tr>" + "".join(f"<td>{c}</td>" for c in cells) + "</tr>")
-            continue
-        m = re.match(r"^(#{1,4})\s+(.*)", esc)
-        if m:
-            lvl = len(m.group(1))
-            out.append(f"<h{lvl + 1}>{m.group(2)}</h{lvl + 1}>")
-            continue
-        m = re.match(r"^\s*(?:[-*]|\d+\.)\s+(.*)", esc)
-        if m:
-            if not in_list:
-                out.append("<ul>"); in_list = True
-            out.append(f"<li>{m.group(1)}</li>")
-            continue
-        if esc.startswith("&gt;"):
-            out.append(f"<blockquote>{esc[4:].strip()}</blockquote>")
-            continue
-        out.append(f"<p>{esc}</p>")
-    if in_list:
-        out.append("</ul>")
-    if in_table:
-        out.append("</table>")
-    return "\n".join(out)
 
 
 UNPROVEN = "Can't be proven"
@@ -117,12 +67,9 @@ def build(run_dir: Path) -> None:
     golden_now = json.loads((ROOT / "data/answer_key.json").read_text())
     if all(golden_now["transcripts"][t]["checks"] == data["golden"]["transcripts"][t]["checks"] for t in data["golden"]["transcripts"]):
         data["golden"] = golden_now
-    readme = (ROOT / "README.md").read_text() if (ROOT / "README.md").exists() else "# README missing"
     page = (ROOT / "report_template.html").read_text()
     payload = json.dumps(data, ensure_ascii=False).replace("</", "<\\/")
-    diagram = ROOT / "docs" / "diagram-how-it-grades.png"
-    page = page.replace("__DIAGRAM__", "data:image/png;base64," + base64.b64encode(diagram.read_bytes()).decode() if diagram.exists() else "")
-    page = page.replace("/*__DATA__*/null", payload).replace("<!--__README__-->", _md_to_html(readme))
+    page = page.replace("/*__DATA__*/null", payload)
     (run_dir / "report.html").write_text(page)
     (run_dir / "summary.md").write_text(_summary_md(data))
     latest = ROOT / "results" / "latest"

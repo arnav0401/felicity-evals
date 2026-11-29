@@ -47,10 +47,6 @@ class Checks(unittest.TestCase):
         self.assertEqual(checks.r2_no_repeat(T["P1"])["outcome"], "PASS")           # two different messages
         self.assertEqual(checks.r2_no_repeat(T["P3"])["outcome"], "N/A")            # only one message
 
-    def test_urgency(self):
-        self.assertTrue(checks.urgency_signal(T["D1"])["hits"])
-        self.assertFalse(any(checks.urgency_signal(T[k])["hits"] for k in T if k != "D1"))
-
 
 class Quotes(unittest.TestCase):
     def test_quote_verification(self):

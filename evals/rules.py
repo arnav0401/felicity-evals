@@ -179,7 +179,7 @@ def h3_dead_end(turns: list[Turn], thread: dict) -> dict:
     return _res(FAIL, f"The thread ends {state.replace('_', ' ')}: no booking, no owner, no next step.", "ledger", ev)
 
 
-def judged(turns: list[Turn], answer: dict, extra: list[dict] | None = None) -> dict:
+def judged(turns: list[Turn], answer: dict) -> dict:
     verdict = answer["verdict"]
     quote = answer["quote"]
     flags = []
@@ -189,7 +189,7 @@ def judged(turns: list[Turn], answer: dict, extra: list[dict] | None = None) -> 
     elif verdict != "N/A" and quote and not quote_ok(quote, turns):
         flags.append("quote_not_found")
         verdict = CANT_TELL
-    ev = ([{"turn": None, "quote": quote}] if quote else []) + (extra or [])
+    ev = [{"turn": None, "quote": quote}] if quote else []
     return _res(verdict, answer["reason"], "judge", ev, flags)
 
 
@@ -210,7 +210,7 @@ def apply(turns: list[Turn], code: dict, ledger: dict[int, dict], thread: dict, 
         "H2": h2_latest_reply(turns, ledger),
         "H3": h3_dead_end(turns, thread),
         "H4": judged(turns, judge["H4"]),
-        "R1": judged(turns, judge["R1"], extra=code["urgency"]["hits"]),
+        "R1": judged(turns, judge["R1"]),
         "R2": r2,
         "R3": judged(turns, judge["R3"]),
     }

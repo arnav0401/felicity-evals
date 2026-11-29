@@ -87,7 +87,6 @@ def main() -> None:
             "iterations_used": len(per_it),
             "checks": combined,
             "verdict": verdict.transcript_verdict(combined, rubric),
-            "axes": verdict.axis_summary(combined, rubric),
             "ledger": {str(t.index): [answers.get(("turn", tid, it, t.index)) for it in range(n)] for t in turns if t.role == "felicity"},
             "thread_read": [answers.get(("thread", tid, it, None)) for it in range(n)],
         }

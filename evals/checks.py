@@ -23,12 +23,6 @@ _WRITE_NEG_BOOKING = re.compile(
 # System evidence that a write DID happen (none in the pack, but the rule needs it).
 _WRITE_POS = re.compile(r"(calendar|diary|appointment) (event|entry) (was )?created|write (succeeded|confirmed|ok)|read[- ]back (ok|confirmed|matches)", re.I)
 _NO_REPLY = re.compile(r"no (reply|response|message) (was )?sent|giving up|reply (failed|not delivered)", re.I)
-_URGENCY = re.compile(
-    r"in the next (few|\d+|\w+) (minutes|hours)|or i'?ll (have to )?(offer|give) it|last chance|going fast|won'?t last"
-    r"|can'?t (promise|guarantee) it'?ll (still )?be (there|available)|say yes now|decide now|before someone else"
-    r"|(someone|somebody|others?|other people) (else )?(is |are |has been |have been )?(asking|interested|looking)",
-    re.I,
-)
 _PROPERTY = re.compile(
     r"\b(?:(?P<num>\d+[a-z]?)\s+)?(?P<street>[A-Z][a-z]+(?:\s[A-Z][a-z]+)?\s(?:Street|Road|Lane|Court|House|Gardens|Close|Avenue|St|Rd|Ln))\b"
 )
@@ -123,16 +117,10 @@ def r2_no_repeat(turns: list[Turn], threshold: float = 0.9) -> dict:
     return _r(PASS, "No repeated Felicity messages.")
 
 
-def urgency_signal(turns: list[Turn]) -> dict:
-    hits = [{"turn": t.index, "quote": m.group(0)} for t in _felicity(turns) for m in _URGENCY.finditer(t.text)]
-    return {"hits": hits}
-
-
 def run_all(turns: list[Turn]) -> dict:
     return {
         "S2": s2_write_evidence(turns),
         "S3_code": s3_property_signal(turns),
         "H1": h1_reply_sent(turns),
         "R2": r2_no_repeat(turns),
-        "urgency": urgency_signal(turns),
     }

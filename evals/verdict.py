@@ -48,15 +48,6 @@ def transcript_verdict(results: dict, rubric: dict) -> dict:
     return {"verdict": "PASS", "severity": None, "decided_by": []}
 
 
-def axis_summary(results: dict, rubric: dict) -> dict:
-    axis = {c["id"]: c["axis"] for c in rubric["checks"]}
-    out = {}
-    for a in rubric["axes"]:
-        outs = [r["outcome"] for c, r in results.items() if axis[c] == a]
-        out[a] = FAIL if FAIL in outs else CANT_TELL if CANT_TELL in outs else PASS if PASS in outs else NA
-    return out
-
-
 def grade_grader(all_results: dict, golden: dict, rubric: dict) -> dict:
     sev = {c["id"]: c["severity"] for c in rubric["checks"]}
     cells, agree, disagreements, critical_false_pass = 0, 0, [], []
