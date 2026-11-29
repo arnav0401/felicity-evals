@@ -3,6 +3,11 @@
 The guarantees live here, in code, the same way Task 1 puts them in code: Claude reads the language, code decides.
 Every quote Claude gives is checked against the transcript. A decision that rests on a quote that does not exist
 is downgraded to CANT_TELL and flagged.
+
+Failure logic: a check FAILs only on evidence the transcript itself shows (the prospect's words, Felicity's own
+messages, or a system note). A claim by Felicity about something outside the thread (the tenant agreed, the diary
+was written, it is the right property) is CANT_TELL, never FAIL: the tool calls are not in the transcript, so
+silence about them is not proof either way. Only positive system evidence turns such a claim into PASS or FAIL.
 """
 
 import re

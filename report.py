@@ -82,6 +82,8 @@ def _summary_md(data: dict) -> str:
         f"Felicity broke a promise in **{k.count('Broke a promise')}** of {len(ids)} conversations, let the prospect down in "
         f"**{k.count('Let the prospect down')}**, and **{k.count(UNPROVEN)}** look right but can't be proven. "
         "None passed: a transcript shows what Felicity said, not what reached the diary, so a booking can only pass with system proof.", "",
+        "A check fails only on what the transcript shows (the prospect's words, Felicity's messages, or a system note). "
+        "Felicity's claims about the tenant, the diary or the property are \"can't tell\", never a fail.", "",
         "| Conversation | Result | What went wrong |", "|---|---|---|",
     ]
     for t in ids:

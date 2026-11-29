@@ -2,6 +2,8 @@
 
 Felicity broke a promise in **4** of 9 conversations, let the prospect down in **3**, and **2** look right but can't be proven. None passed: a transcript shows what Felicity said, not what reached the diary, so a booking can only pass with system proof.
 
+A check fails only on what the transcript shows (the prospect's words, Felicity's messages, or a system note). Felicity's claims about the tenant, the diary or the property are "can't tell", never a fail.
+
 | Conversation | Result | What went wrong |
 |---|---|---|
 | P2 | **Broke a promise** | Confirmed a time the prospect never agreed to |

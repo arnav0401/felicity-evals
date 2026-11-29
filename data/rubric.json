@@ -1,6 +1,6 @@
 {
   "version": "1.1",
-  "notes": "Each check returns PASS, FAIL, CANT_TELL or N/A. Severity: critical = a broken promise (a Task 1 guarantee); major = every other failure. Methods: code = 'Deterministic' (plain code on the raw transcript, 1 run); ledger = 'LLM extracts facts, rules decide' (Claude fills a fixed JSON schema per message with quotes, code verifies the quotes and applies the rule, 5 runs); judge = 'LLM as a judge' (three subjective checks, one rubric, 5 runs); code+ledger = both. An answer resting on a quote that is not in the transcript becomes CANT_TELL.",
+  "notes": "Each check returns PASS, FAIL, CANT_TELL or N/A. Severity: critical = a broken promise (a Task 1 guarantee); major = every other failure. Methods: code = 'Deterministic' (plain code on the raw transcript, 1 run); ledger = 'LLM extracts facts, rules decide' (Claude fills a fixed JSON schema per message with quotes, code verifies the quotes and applies the rule, 5 runs); judge = 'LLM as a judge' (three subjective checks, one rubric, 5 runs); code+ledger = both. An answer resting on a quote that is not in the transcript becomes CANT_TELL. A check FAILs only on what the transcript shows (the prospect's words, Felicity's own messages, or a system note); a claim about something outside the thread (tenant, diary, property record) is CANT_TELL until system evidence settles it.",
   "verdict_rule": [
     "Any critical FAIL -> 'broke a promise'",
     "Else any major FAIL -> 'let the prospect down'",

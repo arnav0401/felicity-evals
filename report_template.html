@@ -63,6 +63,8 @@
   mark{border-radius:3px;padding:0 2px} mark.FAIL{background:#ffd9d9} mark.CANT_TELL{background:#e4e9ef}
   .finding{display:flex;gap:11px;padding:10px 0;border-top:1px solid var(--line)} .finding:first-of-type{border-top:none}
   .finding{cursor:pointer;border-radius:6px} .finding:hover{background:#fafbfc} .finding .go{font-size:12px;color:var(--navy);font-weight:600;margin-left:4px;white-space:nowrap} .finding .t{font-weight:600} .finding .r{color:#30363d;font-size:14px;margin-top:1px}
+  .finding .src{font-size:12px;font-weight:600;margin-top:3px} .finding .src.FAIL{color:var(--red)} .finding .src.CANT_TELL{color:var(--grey)}
+  .rulehint{font-size:13px;color:var(--muted);margin:-2px 0 6px}
   .finding .need{color:var(--grey);font-size:13.5px;margin-top:3px}
   .finding .unsure{color:var(--amber);font-size:12.5px;margin-top:3px}
   .good{padding:10px 12px;border-left:3px solid var(--green);background:#f3faf3;font-size:14.5px}
@@ -244,8 +246,15 @@ function show(t, focus) {
     const who = z.role === "felicity" ? "Felicity" : z.role === "prospect" ? name(t) : z.role === "system" ? `System log${z.ts ? " · " + z.ts : ""}` : "Note in the transcript";
     return `<div class="msg ${z.role} ${worst ? "flag-" + worst : ""}" id="m-${z.index}"><div class="who">${esc(who)}</div>${marked(z.text, marks)}
       ${tags.filter(y => y.o === "FAIL").map(y => `<div class="tagline FAIL">✗ ${esc(y.h)}</div>`).join("")}
-      ${(n => n ? `<div class="tagline CANT_TELL">? ${n} claim${n > 1 ? "s" : ""} here can't be proven from the transcript</div>` : "")(tags.filter(y => y.o === "CANT_TELL").length)}</div>`;
+      ${(n => n ? `<div class="tagline CANT_TELL">? ${n} claim${n > 1 ? "s" : ""} here need${n > 1 ? "" : "s"} the system's records to prove</div>` : "")(tags.filter(y => y.o === "CANT_TELL").length)}</div>`;
   }).join("");
+  const SRC = x => { const roles = [];
+    for (const e of (c[x.id].evidence || [])) {
+      const q = String(e.quote || "").replace(/^T\d+\s+\w+:\s*/, "").toLowerCase();
+      const tr = (q.length > 3 && r.turns.find(z => z.text.toLowerCase().includes(q))) || (e.turn !== null && e.turn !== undefined && r.turns.find(z => z.index === e.turn));
+      if (tr && !roles.includes(tr.role)) roles.push(tr.role); }
+    const say = {prospect: `${name(t)}'s own words`, felicity: "Felicity's own messages", system: "a system note in the thread", note: "a note in the transcript"};
+    return roles.map(x => say[x]).filter(Boolean).join(" and "); };
   const firstTurn = x => { for (const e of (c[x.id].evidence || [])) {
       if (e.turn !== null && e.turn !== undefined && r.turns.some(z => z.index === e.turn)) return e.turn;
       const q = String(e.quote || "").replace(/^T\d+\s+\w+:\s*/, "").toLowerCase(); const tr = q && r.turns.find(z => z.text.toLowerCase().includes(q)); if (tr) return tr.index; } return null; };
@@ -254,6 +263,7 @@ function show(t, focus) {
     return `<div class="finding" id="f-${x.id}" ${ft !== null ? `onclick="toMsg(${ft})"` : ""}><span class="bar ${o === "FAIL" ? (x.severity === "critical" ? "b-crit" : "b-major") : "b-unproven"}"></span><div>
       <div class="t">${esc(head)}${ft !== null ? ` <span class="go">↓ see it</span>` : ""}</div>
       ${same(head, v.reason) ? "" : `<div class="r">${esc(plain(t, v.reason))}</div>`}
+      <div class="src ${o}">${o === "FAIL" ? `Shown in the transcript${SRC(x) ? ": " + esc(SRC(x)) : ""}` : "Needs the system's records, which the transcript doesn't include"}</div>
       ${o === "CANT_TELL" ? `<div class="need">To decide, we'd need: ${esc(x.evidence_needed)}</div>` : ""}
       ${v.stable ? "" : `<div class="unsure">The grader's ${v.runs.length} runs disagreed (${v.runs.filter(y => y === v.outcome).length} of ${v.runs.length} said this). A person should check it.</div>`}
     </div></div>`;
@@ -264,6 +274,7 @@ function show(t, focus) {
   document.getElementById("detail").innerHTML = `
     <div class="dh"><h2>${t} · ${esc(name(t))}</h2><span class="v v-${k}">${KIND[k]}</span></div>
     ${fails.length || unproven.length ? "" : `<div class="lede">Every check passed.</div>`}${callout}
+    ${fails.length || unproven.length ? `<div class="rulehint" style="margin-top:14px">A check fails only on what the transcript shows. Claims about the tenant, the diary or the property record need the system's own records, so they count as “can't be proven”, not as failures.</div>` : ""}
     ${fails.length ? `<h3>Why it failed</h3>${fails.map(x => finding(x, "FAIL")).join("")}` : unproven.length ? `<h3>What can't be proven</h3>${unproven.map(x => finding(x, "CANT_TELL")).join("")}` : ""}
     <h3>The conversation</h3><div class="convo">${convo}</div>
     <h3>What good would look like</h3><div class="good">${esc(g.what_would_pass)}</div>

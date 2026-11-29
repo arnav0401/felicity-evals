@@ -14,6 +14,14 @@ How far to trust it:
 - 6/6 new, unseen conversations were graded as expected, by the expected check.
 - Every LLM check runs 5 times, and the majority wins.
 
+## How a check fails
+
+A check fails only on what the transcript itself shows: the prospect's own words, Felicity's own messages, or a system note in the thread. When Felicity claims something the transcript can't show (the tenant agreed, the diary was updated, it's the right property), the check is "can't tell", never a fail, and the report lists the evidence that would settle it.
+
+Example, P2: Amara says "I'm free most evenings this week" and Felicity replies "You're confirmed for Wednesday 7pm". That fails "agreed to this exact slot": Amara's side of the conversation is all there, and she never said yes to Wednesday 7pm, so no hidden tool call could change it. Felicity's claims that the tenant agreed and the diary was updated may well be true, so those are "can't tell".
+
+The one assumption: the transcript is the whole conversation with the prospect. If they agreed by phone or on another channel, a fail like P2's would be wrong. Live, the grader would read every channel and the system logs, which removes it.
+
 ## Why there is an answer key
 
 The pack gives the transcripts, but not the right answers. It never says which checks each transcript should pass or fail, and it never explains the P/F/D/N letters. So, to know whether the grader itself is right, I first wrote down my own expected result for every check on every transcript. Then I compared the grader's output with that answer key. The key was written before the first run, and every later change is logged with its reason.
