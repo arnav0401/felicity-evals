@@ -109,7 +109,9 @@ def main() -> None:
         "results": results,
         "grader": verdict.grade_grader(results, golden, rubric),
         "variants": {vid: {**variant_results[vid], "expected": v["expected"], "expected_decided_by": v["decided_by"], "tests": v["tests"],
-                           "text": v["text"], "match": variant_results[vid]["verdict"]["verdict"] == v["expected"]}
+                           "text": v["text"],
+                           "match": variant_results[vid]["verdict"]["verdict"] == v["expected"]
+                                    and (not v["decided_by"] or v["decided_by"] in variant_results[vid]["verdict"]["decided_by"])}
                      for vid, v in variants.items()},
     }
     (run_dir / "results.json").write_text(json.dumps(out, indent=2, ensure_ascii=False))

@@ -57,6 +57,8 @@ class Quotes(unittest.TestCase):
         self.assertTrue(quote_ok("free most evenings this week", T["P2"]))
         self.assertTrue(quote_ok("T2 FELICITY: I'm not able to get you a viewing for Willowbrook Court right now.", T["D2"]))
         self.assertFalse(quote_ok("happy with Thursday 7pm", T["P2"]))              # invented quote
+        self.assertTrue(quote_ok("TOMASZ: perfect thank you", T["P1"]))             # speaker label copied
+        self.assertFalse(quote_ok("PRIYA: perfect thank you", T["P1"]))             # not a speaker in this thread
         self.assertFalse(quote_ok("perfect thank you", T["P1"], upto=3))            # said after the turn being graded
 
 

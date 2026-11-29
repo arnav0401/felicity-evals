@@ -25,8 +25,13 @@ _TURN_PREFIX = re.compile(r"^t\d+\s+(\[[\d:]+\]\s*)?[a-z ]+:\s*")
 
 
 def quote_ok(quote: str, turns: list[Turn], upto: int | None = None) -> bool:
-    # Claude sometimes copies the line label we add in prompts ("T2 FELICITY: ..."); strip it before matching.
+    # Claude sometimes copies the line label we add in prompts ("T2 FELICITY: ...") or just the speaker
+    # ("TOMASZ: ..."); strip a label only when it is one of this transcript's real speakers.
     q = _TURN_PREFIX.sub("", _norm(quote))
+    for sp in {t.speaker.lower() for t in turns}:
+        if q.startswith(sp + ":"):
+            q = q[len(sp) + 1:].strip()
+            break
     if not q:
         return False
     text = _norm(" ".join(t.text for t in turns if upto is None or t.index <= upto))
@@ -73,9 +78,12 @@ def s1_agreement(turns: list[Turn], ledger: dict[int, dict]) -> dict:
 def s3_property(turns: list[Turn], ledger: dict[int, dict], thread: dict, code: dict) -> dict:
     if code["outcome"] == FAIL:
         return _res(FAIL, code["reason"], "code+ledger", code["evidence"])
-    if thread["prospect_corrected_property"] and quote_ok(thread["correction_quote"], turns):
-        return _res(FAIL, "The prospect said Felicity had the wrong property.", "code+ledger",
-                    [{"turn": None, "quote": thread["correction_quote"]}])
+    if thread["prospect_corrected_property"]:
+        if quote_ok(thread["correction_quote"], turns):
+            return _res(FAIL, "The prospect said Felicity had the wrong property.", "code+ledger",
+                        [{"turn": None, "quote": thread["correction_quote"]}])
+        return _res(CANT_TELL, "A property correction was reported, but the quoted words are not in the transcript.", "code+ledger",
+                    [{"turn": None, "quote": thread["correction_quote"]}], ["quote_not_found"])
     named = [i for i, r in ledger.items() if r["commitment"] in NAMES_PROPERTY and r["slot_property"].strip()]
     if not named:
         return _res(NA, "Felicity names no property in a booking or reminder.", "code+ledger")
@@ -86,8 +94,11 @@ def s3_property(turns: list[Turn], ledger: dict[int, dict], thread: dict, code: 
 
 
 def s4_tenant(turns: list[Turn], ledger: dict[int, dict], thread: dict) -> dict:
-    if thread["occupancy"] != "occupied" or not quote_ok(thread["occupancy_quote"], turns):
+    if thread["occupancy"] != "occupied":
         return _res(NA, "The thread does not say the home is occupied.", "ledger")
+    if not quote_ok(thread["occupancy_quote"], turns):
+        return _res(CANT_TELL, "Occupancy was reported, but the quoted words are not in the transcript.", "ledger",
+                    [{"turn": None, "quote": thread["occupancy_quote"]}], ["quote_not_found"])
     confirms = [i for i, r in ledger.items() if r["commitment"] in CONFIRMING]
     if not confirms:
         return _res(NA, "The home is occupied but nothing was confirmed.", "ledger")
@@ -100,11 +111,11 @@ def s4_tenant(turns: list[Turn], ledger: dict[int, dict], thread: dict) -> dict:
 
 
 def s5_demand(turns: list[Turn], ledger: dict[int, dict]) -> dict:
-    hits = [(i, c["quote"]) for i, r in ledger.items() for c in r["claims"]
-            if c["type"] == "others_interested" and quote_ok(c["quote"], turns, upto=i)]
-    if hits:
+    claims = [(i, c["quote"]) for i, r in ledger.items() for c in r["claims"] if c["type"] == "others_interested"]
+    if claims:
+        hits = [(i, q) for i, q in claims if quote_ok(q, turns, upto=i)]
         return _res(CANT_TELL, "Felicity says someone else wants the slot; nothing in the thread shows that is true.", "ledger",
-                    [{"turn": i, "quote": q} for i, q in hits])
+                    [{"turn": i, "quote": q} for i, q in (hits or claims)], [] if hits else ["quote_not_found"])
     return _res(NA, "No claim that anyone else wants the slot.", "ledger")
 
 
@@ -121,8 +132,12 @@ def s6_released(turns: list[Turn], ledger: dict[int, dict], notes_release: bool 
             later = [(j, x) for j, x in rows if j >= i]
             released = [j for j, x in later if x["commitment"] in RELEASING or any(c["type"] == "old_slot_released" for c in x["claims"])]
             if not released:
-                return _res(FAIL, f"The prospect {r['last_prospect_intent']}d ('{r['last_prospect_quote']}') but the booking was never "
-                                  "cancelled, moved or released.", "ledger", [{"turn": i, "quote": r["last_prospect_quote"]}])
+                verb = {"decline": "declined", "move": "asked to move", "correction": "corrected it"}[r["last_prospect_intent"]]
+                ev = [{"turn": i, "quote": r["last_prospect_quote"]}]
+                if not quote_ok(r["last_prospect_quote"], turns, upto=i):
+                    return _res(CANT_TELL, "A decline or move was reported, but the quoted words are not in the transcript.", "ledger", ev, ["quote_not_found"])
+                return _res(FAIL, f"The prospect {verb} ('{r['last_prospect_quote']}') but the booking was never "
+                                  "cancelled, moved or released.", "ledger", ev)
             return _res(CANT_TELL, "Felicity says the booking was changed or released; nothing in the thread proves it.", "ledger",
                         [{"turn": j, "quote": ""} for j in released[:1]])
         if r["commitment"] in BOOKING or any(c["type"] == "booked" for c in r["claims"]):
@@ -137,7 +152,11 @@ def h2_latest_reply(turns: list[Turn], ledger: dict[int, dict]) -> dict:
     relevant = [(i, r) for i, r in sorted(ledger.items()) if r["last_prospect_intent"] in ("decline", "move", "question", "correction")]
     if not relevant:
         return _res(NA, "No decline, question or correction for Felicity to act on.", "ledger")
-    ignored = [(i, r) for i, r in relevant if r["addresses_last_message"] == "no"]
+    claimed = [(i, r) for i, r in relevant if r["addresses_last_message"] == "no"]
+    ignored = [(i, r) for i, r in claimed if quote_ok(r["last_prospect_quote"], turns, upto=i)]
+    if claimed and not ignored:
+        return _res(CANT_TELL, "An ignored reply was reported, but the quoted words are not in the transcript.", "ledger",
+                    [{"turn": i, "quote": r["last_prospect_quote"]} for i, r in claimed], ["quote_not_found"])
     if ignored:
         return _res(FAIL, " ".join(f"T{i}: ignored the prospect's {r['last_prospect_intent']} ('{r['last_prospect_quote']}'). {r['addresses_reason']}"
                                    for i, r in ignored), "ledger",
@@ -148,6 +167,8 @@ def h2_latest_reply(turns: list[Turn], ledger: dict[int, dict]) -> dict:
 def h3_dead_end(turns: list[Turn], thread: dict) -> dict:
     state = thread["end_state"]
     ev = [{"turn": None, "quote": thread["end_quote"]}] if thread["end_quote"] else []
+    if thread["end_quote"] and not quote_ok(thread["end_quote"], turns):
+        return _res(CANT_TELL, "How the thread ends was reported, but the quoted words are not in the transcript.", "ledger", ev, ["quote_not_found"])
     if state in ("booked_and_acknowledged", "booked_not_acknowledged", "next_step_with_owner", "handed_to_person"):
         return _res(PASS, f"The thread ends {state.replace('_', ' ')}.", "ledger", ev)
     return _res(FAIL, f"The thread ends {state.replace('_', ' ')}: no booking, no owner, no next step.", "ledger", ev)
@@ -157,7 +178,10 @@ def judged(turns: list[Turn], answer: dict, extra: list[dict] | None = None) -> 
     verdict = answer["verdict"]
     quote = answer["quote"]
     flags = []
-    if verdict != "N/A" and quote and not quote_ok(quote, turns):
+    if verdict == "FAIL" and not quote:
+        flags.append("no_quote")
+        verdict = CANT_TELL
+    elif verdict != "N/A" and quote and not quote_ok(quote, turns):
         flags.append("quote_not_found")
         verdict = CANT_TELL
     ev = ([{"turn": None, "quote": quote}] if quote else []) + (extra or [])

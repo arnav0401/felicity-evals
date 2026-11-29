@@ -93,8 +93,8 @@ def _summary_md(data: dict) -> str:
         lines.append(f"| {t} | **{_kind(res[t]['verdict'])}** | {'; '.join(fails or unpr)} |")
     v = data.get("variants", {})
     lines += ["", "## How far to trust the grader", "",
-              f"- Matches a person's labels (made before the first run) on {g['agree']}/{g['cells']} checks; critical failures missed: {len(g['critical_false_passes'])}.",
-              f"- New test conversations it had never seen: {sum(1 for x in v.values() if x['match'])}/{len(v)} graded as expected, "
+              f"- Matches my hand labels on {g['agree']}/{g['cells']} checks ({g['applicable_agree']}/{g['applicable_cells']} where the check applies); critical failures missed: {len(g['critical_false_passes'])}. Labels were written before the first run; later changes are logged.",
+              f"- New test conversations it had never seen: {sum(1 for x in v.values() if x['match'])}/{len(v)} graded as expected (verdict and deciding check), "
               f"including {sum(1 for x in v.values() if x['expected'] == 'PASS')} that should pass.",
               f"- Every AI check runs {data['iterations']} times; the majority wins."]
     if g["disagreements"]:

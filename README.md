@@ -9,9 +9,9 @@ Grades the nine Felicity transcripts against the guarantees from Task 1, and sho
 Felicity broke a promise in 4 of 9 conversations (P2, F1, F2, F3), let the prospect down in 3 (D1, D2, N1), and 2 look right but can't be proven (P1, P3). None passed. A transcript shows what Felicity said, not what reached the diary, so a booking passes only with system proof. One of six extra test conversations includes a system note proving its booking, and the suite passes it.
 
 How far to trust it:
-- 115/117 checks match my hand labels, made before grading (every change is logged).
+- 115/117 checks match my hand labels (62/64 where the check applies). The labels were written before the first run; every later change is logged with its reason.
 - 0 critical failures were missed.
-- 6/6 new, unseen conversations were graded as expected.
+- 6/6 new, unseen conversations were graded as expected, by the expected check.
 - Every LLM check runs 5 times, and the majority wins.
 
 ## Run it

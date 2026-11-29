@@ -60,6 +60,7 @@ def axis_summary(results: dict, rubric: dict) -> dict:
 def grade_grader(all_results: dict, golden: dict, rubric: dict) -> dict:
     sev = {c["id"]: c["severity"] for c in rubric["checks"]}
     cells, agree, disagreements, critical_false_pass = 0, 0, [], []
+    app_cells, app_agree = 0, 0  # excluding cells where both sides say the check doesn't apply
     verdict_agree = 0
     for tid, res in all_results.items():
         g = golden["transcripts"][tid]
@@ -68,6 +69,9 @@ def grade_grader(all_results: dict, golden: dict, rubric: dict) -> dict:
         for cid, r in res["checks"].items():
             cells += 1
             expected = g["checks"][cid]
+            if not (expected == NA and r["outcome"] == NA):
+                app_cells += 1
+                app_agree += r["outcome"] == expected
             if r["outcome"] == expected:
                 agree += 1
                 continue
@@ -80,6 +84,8 @@ def grade_grader(all_results: dict, golden: dict, rubric: dict) -> dict:
         "cells": cells,
         "agree": agree,
         "agreement": round(agree / cells, 3) if cells else None,
+        "applicable_cells": app_cells,
+        "applicable_agree": app_agree,
         "verdict_agreement": f"{verdict_agree}/{len(all_results)}",
         "disagreements": disagreements,
         "critical_false_passes": critical_false_pass,

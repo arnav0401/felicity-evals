@@ -292,26 +292,26 @@ function show(t, focus) {
   document.getElementById("trust").innerHTML = `
     <h2>How it grades</h2>
     <img class="howimg" src="__DIAGRAM__" alt="Each Felicity message goes through three methods: deterministic checks, LLM extracts facts and rules decide, and LLM as a judge. Each conversation gets one result: broke a promise, let the prospect down, can't be proven, or passed.">
-    <p class="muted">Input: the nine mock transcripts only. A transcript shows what Felicity <i>said</i>, not what reached the diary, so a booking passes only with system proof; none of the nine has it, so none can pass.</p>
+    <p class="muted">Input: the nine mock transcripts only. Message-level checks see only the conversation up to that message; end-of-thread checks and the three judged checks read the whole transcript. A transcript shows what Felicity <i>said</i>, not what reached the diary, so a booking passes only with system proof; none of the nine has it.</p>
     <h2>How to read the results</h2>
     <ol class="read"><li>Pick a conversation: they're sorted worst first, and the filters at the top narrow them by result.</li>
     <li>The failing line is highlighted in the conversation, with the reason underneath.</li>
     <li>“What good would look like” says how Felicity should have handled it.</li></ol>
     <h2>Three ways to check the grader</h2>
     <div class="stats">
-      <div class="stat"><b>${G.agree}/${G.cells}</b>checks match a person's labels, made before the first run</div>
+      <div class="stat"><b>${G.agree}/${G.cells}</b>checks match my hand labels (${G.applicable_agree}/${G.applicable_cells} where the check applies)</div>
       <div class="stat"><b>${G.critical_false_passes.length}</b>critical failures the grader missed</div>
-      <div class="stat"><b>${vm}/${Object.keys(VAR).length}</b>new test conversations graded as expected, including ${vp} that should pass</div>
+      <div class="stat"><b>${vm}/${Object.keys(VAR).length}</b>new test conversations graded as expected, by the expected check, including ${vp} that should pass</div>
       <div class="stat"><b>${unstable.length}</b>LLM checks where the ${DATA.iterations} runs disagreed</div>
     </div>
     <h2>1 · New conversations it had never seen</h2>
     <p class="muted">Six extra conversations in different words from the nine, to check the grader isn't tuned to them. Expected results were set before running.</p>
     <table class="plain"><tr><th></th><th>What it tests</th><th>Expected</th><th>Got</th><th></th></tr>${vrows}</table>
-    <h2>2 · Where the grader and the person disagree</h2>
-    <table class="plain"><tr><th>Conversation</th><th>Check</th><th>Person</th><th>Grader</th><th>Grader's reason</th></tr>${dis || '<tr><td colspan="5">None</td></tr>'}</table>
-    <p class="muted" style="margin-top:8px">${DATA.golden.changes.length} changes to the person's labels, each logged with its reason in data/golden.json (rubric fixes, never to match a verdict).</p>
+    <h2>2 · Where the grader and my labels disagree</h2>
+    <table class="plain"><tr><th>Conversation</th><th>Check</th><th>My label</th><th>Grader</th><th>Grader's reason</th></tr>${dis || '<tr><td colspan="5">None</td></tr>'}</table>
+    <p class="muted" style="margin-top:8px">The hand labels were written before the first run. ${DATA.golden.changes.length} later changes are logged with their reasons in data/golden.json: rubric fixes, never to match a verdict.</p>
     <h2>3 · Consistency</h2>
-    <p>Every LLM check runs ${DATA.iterations} times and the majority wins. ${unstable.length ? "Disagreements: " + unstable.join("; ") + "." : "In this run, every LLM check gave the same answer at least 4 times out of 5."} When an LLM answer rests on a quote, code checks the quote is in the transcript; an invented quote turns the result into “can't tell”.</p>
+    <p>Every LLM check runs ${DATA.iterations} times and the majority wins. ${unstable.length ? "Disagreements: " + unstable.join("; ") + "." : "In this run, every LLM check gave the same answer at least 4 times out of 5."} Every LLM-decided result rests on a quote, and code checks the quote is in the transcript; a missing or invented quote turns the result into “can't tell”.</p>
     <h2>How each check is graded</h2>
     <table class="plain"><tr><th>Check</th><th>Question</th><th>Graded by</th><th>Why it matters</th></tr>${CHECKS.map(k => `<tr><td><b>${esc(k.name)}</b><br><span class="muted">${k.axis} · ${k.severity}</span></td><td>${esc(k.question)}</td><td>${{code: "Deterministic check", ledger: "LLM extracts facts, rules decide", "code+ledger": "Deterministic check + LLM-extracted facts", judge: "LLM-as-a-judge, one rubric"}[k.method]}</td><td>${esc(k.why)}</td></tr>`).join("")}</table>
     <p class="muted" style="margin-top:10px">Verdict, in order: any critical failure → broke a promise; any major failure → let the prospect down; anything critical unproven → can't be proven; otherwise passed.</p>`;
