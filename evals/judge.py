@@ -1,7 +1,7 @@
 """Method C, "LLM as a judge": Claude grades only the three subjective checks against one general rubric.
 
 The rubric is the same for every transcript, so the suite can grade real threads later.
-Per-transcript expectations live only in data/golden.json, which is used to grade the grader.
+Per-transcript expectations live only in data/answer_key.json, which is used to grade the grader.
 """
 
 from evals.parse import Turn, render

@@ -299,7 +299,7 @@ function show(t, focus) {
     <li>“What good would look like” says how Felicity should have handled it.</li></ol>
     <h2>Three ways to check the grader</h2>
     <div class="stats">
-      <div class="stat"><b>${G.agree}/${G.cells}</b>checks match my hand labels (${G.applicable_agree}/${G.applicable_cells} where the check applies)</div>
+      <div class="stat"><b>${G.agree}/${G.cells}</b>checks match my answer key (${G.applicable_agree}/${G.applicable_cells} where the check applies)</div>
       <div class="stat"><b>${G.critical_false_passes.length}</b>critical failures the grader missed</div>
       <div class="stat"><b>${vm}/${Object.keys(VAR).length}</b>new test conversations graded as expected, by the expected check, including ${vp} that should pass</div>
       <div class="stat"><b>${unstable.length}</b>LLM checks where the ${DATA.iterations} runs disagreed</div>
@@ -307,9 +307,9 @@ function show(t, focus) {
     <h2>1 · New conversations it had never seen</h2>
     <p class="muted">Six extra conversations in different words from the nine, to check the grader isn't tuned to them. Expected results were set before running.</p>
     <table class="plain"><tr><th></th><th>What it tests</th><th>Expected</th><th>Got</th><th></th></tr>${vrows}</table>
-    <h2>2 · Where the grader and my labels disagree</h2>
-    <table class="plain"><tr><th>Conversation</th><th>Check</th><th>My label</th><th>Grader</th><th>Grader's reason</th></tr>${dis || '<tr><td colspan="5">None</td></tr>'}</table>
-    <p class="muted" style="margin-top:8px">The hand labels were written before the first run. ${DATA.golden.changes.length} later changes are logged with their reasons in data/golden.json: rubric fixes, never to match a verdict.</p>
+    <h2>2 · Where the grader and my answer key disagree</h2>
+    <table class="plain"><tr><th>Conversation</th><th>Check</th><th>Answer key</th><th>Grader</th><th>Grader's reason</th></tr>${dis || '<tr><td colspan="5">None</td></tr>'}</table>
+    <p class="muted" style="margin-top:8px">The answer key (my hand labels) was written before the first run. ${DATA.golden.changes.length} later changes are logged with their reasons in data/answer_key.json: rubric fixes, never to match a verdict.</p>
     <h2>3 · Consistency</h2>
     <p>Every LLM check runs ${DATA.iterations} times and the majority wins. ${unstable.length ? "Disagreements: " + unstable.join("; ") + "." : "In this run, every LLM check gave the same answer at least 4 times out of 5."} Every LLM-decided result rests on a quote, and code checks the quote is in the transcript; a missing or invented quote turns the result into “can't tell”.</p>
     <h2>How each check is graded</h2>

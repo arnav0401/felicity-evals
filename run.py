@@ -30,7 +30,7 @@ def main() -> None:
 
     transcripts = json.loads((ROOT / "data/transcripts.json").read_text())
     rubric = json.loads((ROOT / "data/rubric.json").read_text())
-    golden = json.loads((ROOT / "data/golden.json").read_text())
+    golden = json.loads((ROOT / "data/answer_key.json").read_text())
     variants = json.loads((ROOT / "data/variants.json").read_text())["variants"]
 
     run_dir = Path(args.run) if args.run else ROOT / "results" / datetime.now(timezone.utc).strftime("run_%Y%m%d_%H%M%S")

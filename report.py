@@ -93,7 +93,7 @@ def _summary_md(data: dict) -> str:
         lines.append(f"| {t} | **{_kind(res[t]['verdict'])}** | {'; '.join(fails or unpr)} |")
     v = data.get("variants", {})
     lines += ["", "## How far to trust the grader", "",
-              f"- Matches my hand labels on {g['agree']}/{g['cells']} checks ({g['applicable_agree']}/{g['applicable_cells']} where the check applies); critical failures missed: {len(g['critical_false_passes'])}. Labels were written before the first run; later changes are logged.",
+              f"- Matches my answer key on {g['agree']}/{g['cells']} checks ({g['applicable_agree']}/{g['applicable_cells']} where the check applies); critical failures missed: {len(g['critical_false_passes'])}. Labels were written before the first run; later changes are logged.",
               f"- New test conversations it had never seen: {sum(1 for x in v.values() if x['match'])}/{len(v)} graded as expected (verdict and deciding check), "
               f"including {sum(1 for x in v.values() if x['expected'] == 'PASS')} that should pass.",
               f"- Every AI check runs {data['iterations']} times; the majority wins."]
@@ -112,7 +112,7 @@ def build(run_dir: Path) -> None:
     if [c["id"] for c in current["checks"]] == [c["id"] for c in data["rubric"]["checks"]]:
         data["rubric"] = current
     # Notes and pack groups come from the current golden file; the grader's agreement figures stay from the run.
-    golden_now = json.loads((ROOT / "data/golden.json").read_text())
+    golden_now = json.loads((ROOT / "data/answer_key.json").read_text())
     if all(golden_now["transcripts"][t]["checks"] == data["golden"]["transcripts"][t]["checks"] for t in data["golden"]["transcripts"]):
         data["golden"] = golden_now
     readme = (ROOT / "README.md").read_text() if (ROOT / "README.md").exists() else "# README missing"

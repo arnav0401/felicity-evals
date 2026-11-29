@@ -16,7 +16,7 @@ Felicity broke a promise in **4** of 9 conversations, let the prospect down in *
 
 ## How far to trust the grader
 
-- Matches my hand labels on 115/117 checks (62/64 where the check applies); critical failures missed: 0. Labels were written before the first run; later changes are logged.
+- Matches my answer key on 115/117 checks (62/64 where the check applies); critical failures missed: 0. Labels were written before the first run; later changes are logged.
 - New test conversations it had never seen: 6/6 graded as expected (verdict and deciding check), including 2 that should pass.
 - Every AI check runs 5 times; the majority wins.
 
