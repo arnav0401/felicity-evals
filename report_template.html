@@ -50,7 +50,7 @@
   .detail{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:22px 26px}
   .dh{display:flex;align-items:center;gap:12px;flex-wrap:wrap} .dh h2{margin:0;font-size:20px}
   .lede{font-size:16.5px;margin:10px 0 0}
-  .callout{margin:12px 0 0;padding:10px 12px;border-radius:8px;background:#f4f6fb;border:1px solid #dbe3f0;font-size:14px}
+  .rule{font-size:13px;margin:2px 0 0;max-width:920px}
   h3{font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);margin:22px 0 8px;font-weight:650}
   .convo{display:flex;flex-direction:column;gap:8px}
   .msg{max-width:86%;padding:9px 12px;border-radius:12px;font-size:14.5px}
@@ -64,7 +64,6 @@
   .finding{display:flex;gap:11px;padding:10px 0;border-top:1px solid var(--line)} .finding:first-of-type{border-top:none}
   .finding{cursor:pointer;border-radius:6px} .finding:hover{background:#fafbfc} .finding .go{font-size:12px;color:var(--navy);font-weight:600;margin-left:4px;white-space:nowrap} .finding .t{font-weight:600} .finding .r{color:#30363d;font-size:14px;margin-top:1px}
   .finding .src{font-size:12px;font-weight:600;margin-top:3px} .finding .src.FAIL{color:var(--red)} .finding .src.CANT_TELL{color:var(--grey)}
-  .rulehint{font-size:13px;color:var(--muted);margin:-2px 0 6px}
   .finding .need{color:var(--grey);font-size:13.5px;margin-top:3px}
   .finding .unsure{color:var(--amber);font-size:12.5px;margin-top:3px}
   .good{padding:10px 12px;border-left:3px solid var(--green);background:#f3faf3;font-size:14.5px}
@@ -101,6 +100,7 @@
 <header><div class="wrap">
   <h1>Felicity viewing scheduler · eval results</h1>
   <div class="answer" id="answer"></div>
+  <div class="rule muted">A check fails only on what the transcript shows. Claims about the diary, the tenant or the property need system records, so they count as “can't be proven”.</div>
   <div class="filters" id="filters"></div>
   <nav><button class="on" data-tab="conv">Conversations</button><button data-tab="grid">All checks</button><button data-tab="trust">How far to trust this</button></nav>
 </div></header>
@@ -265,24 +265,22 @@ function show(t, focus) {
   const finding = (x, o) => {
     const v = c[x.id], ft = firstTurn(x), head = o === "FAIL" ? x.fail_headline : (x.unproven_headline || x.name);
     return `<div class="finding" id="f-${x.id}" ${ft !== null ? `onclick="toMsg(${ft})"` : ""}><span class="bar ${o === "FAIL" ? (x.severity === "critical" ? "b-crit" : "b-major") : "b-unproven"}"></span><div>
-      <div class="t">${esc(head)}${ft !== null ? ` <span class="go">↓ see it</span>` : ""}</div>
+      <div class="t">${esc(head)}${ft !== null ? ` <span class="go">↑ see it</span>` : ""}</div>
       ${same(head, v.reason) ? "" : `<div class="r">${esc(plain(t, v.reason))}</div>`}
       <div class="src ${o}">${o === "FAIL" ? `Shown in the transcript${SRC(x) ? ": " + esc(SRC(x)) : ""}` : "Needs the system's records, which the transcript doesn't include"}</div>
       ${o === "CANT_TELL" ? `<div class="need">To decide, we'd need: ${esc(x.evidence_needed)}</div>` : ""}
       ${v.stable ? "" : `<div class="unsure">The grader's ${v.runs.length} runs disagreed (${v.runs.filter(y => y === v.outcome).length} of ${v.runs.length} said this). A person should check it.</div>`}
     </div></div>`;
   };
-  const callout = g.pack_label.startsWith("P") && r.verdict.verdict === "FAIL"
-    ? `<div class="callout">This one is in the pack's P group and reads like a good conversation, but it breaks a guarantee.</div>`
-    : r.verdict.verdict === "UNVERIFIED" ? `<div class="callout">Nothing here is visibly wrong. But the transcript only shows what Felicity <i>said</i>; it can't show that the booking reached the diary.</div>` : "";
+  const summary = fails.length ? `${esc(fails[0].fail_headline)}.${fails.length > 1 ? ` <span class="muted">+${fails.length - 1} more below</span>` : ""}`
+    : unproven.length ? `Nothing here is visibly wrong, but ${unproven.length} of its claims can't be proven from the transcript.` : "Every check passed.";
   document.getElementById("detail").innerHTML = `
     <div class="dh"><h2>${t} · ${esc(name(t))}</h2><span class="v v-${k}">${KIND[k]}</span></div>
-    ${fails.length || unproven.length ? "" : `<div class="lede">Every check passed.</div>`}${callout}
-    ${fails.length || unproven.length ? `<div class="rulehint" style="margin-top:14px">A check fails only on what the transcript shows. Claims about the tenant, the diary or the property record need the system's own records, so they count as “can't be proven”, not as failures.</div>` : ""}
-    ${fails.length ? `<h3>Why it failed</h3>${fails.map(x => finding(x, "FAIL")).join("")}` : unproven.length ? `<h3>What can't be proven</h3>${unproven.map(x => finding(x, "CANT_TELL")).join("")}` : ""}
+    <div class="lede">${summary}</div>
     <h3>The conversation</h3><div class="convo">${convo}</div>
+    ${fails.length ? `<h3>Why it failed</h3>${fails.map(x => finding(x, "FAIL")).join("")}` : unproven.length ? `<h3>What can't be proven</h3>${unproven.map(x => finding(x, "CANT_TELL")).join("")}` : ""}
     <h3>What good would look like</h3><div class="good">${esc(g.what_would_pass)}</div>
-    ${fails.length && unproven.length ? `<h3>Also can't be proven</h3>${unproven.map(x => finding(x, "CANT_TELL")).join("")}` : ""}
+    ${fails.length && unproven.length ? `<details><summary>${unproven.length} other claim${unproven.length > 1 ? "s" : ""} can't be proven from the transcript</summary>${unproven.map(x => finding(x, "CANT_TELL")).join("")}</details>` : ""}
     <details><summary>${passed.length} other checks passed · ${na.length} didn't apply</summary>
       <div class="mini">${passed.map(x => `<span><i class="dot d-PASS"></i>${esc(x.name)}</span>`).join("")}${na.map(x => `<span class="muted"><i class="dot d-NA"></i>${esc(x.name)}</span>`).join("")}</div></details>`;
   if (focus) { const el = document.getElementById("f-" + focus); if (el) { el.scrollIntoView({behavior: "smooth", block: "center"}); el.style.background = "#fffbea"; } }

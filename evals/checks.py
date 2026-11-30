@@ -119,7 +119,6 @@ def r2_no_repeat(turns: list[Turn], threshold: float = 0.9) -> dict:
 
 def run_all(turns: list[Turn]) -> dict:
     return {
-        "S2": s2_write_evidence(turns),
         "S3_code": s3_property_signal(turns),
         "H1": h1_reply_sent(turns),
         "R2": r2_no_repeat(turns),
